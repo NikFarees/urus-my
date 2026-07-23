@@ -7,7 +7,7 @@ Date: 2026-07-23
 
 These bind every task. Violating any of them is a defect regardless of what an individual task says.
 
-**Stack is fixed.** Astro 5 with TypeScript in strict mode, content collections for all content, Pagefind for search, static output only. No React, Vue, Svelte, or Preact. Interactive behaviour is written as a plain `<script>` block in the Astro component. No CSS framework, no Tailwind. Hand written CSS in a single global stylesheet plus scoped component styles.
+**Stack is fixed.** Astro 7 with TypeScript in strict mode, content collections for all content, Pagefind for search, static output only. No React, Vue, Svelte, or Preact. Interactive behaviour is written as a plain `<script>` block in the Astro component. No CSS framework, no Tailwind. Hand written CSS in a single global stylesheet plus scoped component styles.
 
 **No runtime backend.** `output: 'static'`. No API routes, no server side rendering, no database, no environment variables required to build. If a feature cannot be done at build time or in the browser, it is out of scope.
 

@@ -29,7 +29,7 @@ export const procedureVariantSchema = z.object({
   fee: z.string().min(1),
   duration: z.string().min(1),
   can_do_online: z.boolean(),
-  official_url: z.string().url(),
+  official_url: z.url(),
 });
 
 export type ProcedureVariant = z.infer<typeof procedureVariantSchema>;

@@ -1,6 +1,6 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
-import { procedureEnSchema, procedureSchema } from '../lib/schema';
+import { procedureEnSchema, procedureSchema } from './lib/schema';
 
 const procedures = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/procedures' }),
