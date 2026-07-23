@@ -1,15 +1,18 @@
 import { defineConfig } from '@playwright/test';
 
 /**
- * Minimal Playwright config so `npm run test:e2e` is wired up per Task 1's
- * npm-script requirement. The actual e2e suite is added in Task 2 onward.
+ * The e2e suite runs against the built static output, not the dev server, so
+ * `webServer` builds first and then previews `dist/`. Testing the dev server
+ * would let a build-only failure (or a script Astro only bundles in production)
+ * pass here and break in production.
  */
 export default defineConfig({
   testDir: './tests/e2e',
   webServer: {
-    command: 'npm run preview',
+    command: 'npm run build && npm run preview',
     port: 4321,
     reuseExistingServer: !process.env.CI,
+    timeout: 120_000,
   },
   use: {
     baseURL: 'http://localhost:4321',

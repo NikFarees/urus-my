@@ -1,0 +1,70 @@
+---
+import '../styles/global.css';
+
+/**
+ * The shell every page sits in: document head, site header, and the footer
+ * disclaimer that the official government source is the one that governs.
+ *
+ * `lang` drives both the `<html lang>` attribute and the chrome strings, so the
+ * English routes added in Task 5 only have to pass `lang="en"`.
+ */
+export interface Props {
+  /** Full <title>, already including the site name. */
+  title: string;
+  description?: string;
+  lang?: SiteLang;
+}
+
+export type SiteLang = 'ms' | 'en';
+
+const CHROME = {
+  ms: {
+    skip: 'Terus ke kandungan',
+    tagline: 'Urusan kerajaan Malaysia, diterangkan dengan jelas.',
+    home: 'Halaman utama urus.my',
+    disclaimer:
+      'urus.my ialah rujukan tidak rasmi. Maklumat rasmi daripada agensi kerajaan yang mengikat. Sahkan di pautan rasmi sebelum anda pergi ke kaunter atau membuat bayaran.',
+  },
+  en: {
+    skip: 'Skip to content',
+    tagline: 'Malaysian government procedures, explained plainly.',
+    home: 'urus.my home page',
+    disclaimer:
+      'urus.my is an unofficial reference. The official source published by the government agency governs. Confirm at the official link before you go to a counter or make a payment.',
+  },
+} as const satisfies Record<SiteLang, Record<string, string>>;
+
+const { title, description, lang = 'ms' } = Astro.props;
+const chrome = CHROME[lang];
+const homeHref = lang === 'en' ? '/en/' : '/';
+---
+
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site ?? Astro.url).href} />
+  </head>
+  <body>
+    <a class="skip-link" href="#kandungan">{chrome.skip}</a>
+
+    <header class="site-header">
+      <div class="shell site-header__inner">
+        <a class="site-header__name" href={homeHref} aria-label={chrome.home}>urus.my</a>
+        <p class="site-header__tagline">{chrome.tagline}</p>
+      </div>
+    </header>
+
+    <main id="kandungan" class="shell">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell">
+        <p>{chrome.disclaimer}</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,386 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  DOCUMENTS_HEADING_MS,
+  extractListItems,
+  splitSections,
+  type ProcedureSection,
+} from '../../lib/procedure-body';
+import { renderMarkdown } from '../../lib/render-markdown';
+
+export async function getStaticPaths() {
+  const procedures = await getCollection('procedures');
+  return procedures.map((entry) => ({
+    params: { id: entry.data.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const procedure = entry.data;
+
+const variants = procedure.variants;
+// The first variant is the one that is server rendered, so the page is complete
+// and correct before (or without) any JavaScript.
+const first = variants[0]!;
+
+const sections = splitSections(entry.body ?? '');
+
+/** Section markdown pre-rendered to HTML, except the checklist which is built from its bullets. */
+type RenderedSection = ProcedureSection & { html: string | null; items: string[] };
+
+const renderedSections: RenderedSection[] = await Promise.all(
+  sections.map(async (section) => {
+    if (section.heading === DOCUMENTS_HEADING_MS) {
+      return { ...section, html: null, items: extractListItems(section.markdown) };
+    }
+    return { ...section, html: await renderMarkdown(section.markdown), items: [] };
+  }),
+);
+
+const documentItems = renderedSections.find((s) => s.heading === DOCUMENTS_HEADING_MS)?.items ?? [];
+
+function hostnameOf(url: string): string {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return '';
+  }
+}
+
+const BADGE_ONLINE = 'Boleh buat online';
+const BADGE_COUNTER = 'Kena pergi kaunter';
+
+/**
+ * Everything the enhancement script needs, as data rather than as markup or as
+ * a string of generated HTML. The UI strings travel with it so the script has
+ * no language of its own to translate later.
+ */
+const clientData = {
+  procedureId: procedure.id,
+  documentCount: documentItems.length,
+  badgeOnline: BADGE_ONLINE,
+  badgeCounter: BADGE_COUNTER,
+  variants: variants.map((variant) => ({
+    id: variant.id,
+    label: variant.label_ms,
+    fee: variant.fee,
+    duration: variant.duration,
+    online: variant.can_do_online,
+    url: variant.official_url,
+  })),
+};
+
+// `<` is escaped so a value containing `</script>` cannot close the block early.
+const clientJson = JSON.stringify(clientData).replace(/</g, '\\u003c');
+---
+
+<BaseLayout
+  title={`${procedure.title_ms} — urus.my`}
+  description={`${procedure.title_ms} (${procedure.agency_short}): bayaran, tempoh, dokumen yang kena bawa, dan jebakan biasa.`}
+  lang="ms"
+>
+  <article class="procedure">
+    <header>
+      <p class="procedure__agency">{procedure.agency_short} · {procedure.agency}</p>
+      <h1>{procedure.title_ms}</h1>
+    </header>
+
+    <section class="summary" data-testid="summary-panel" aria-labelledby="ringkasan-tajuk">
+      <h2 id="ringkasan-tajuk" class="visually-hidden">Ringkasan</h2>
+
+      <p
+        class:list={['badge', first.can_do_online ? 'badge--online' : 'badge--counter']}
+        data-summary-badge
+        data-testid="online-badge"
+      >
+        {first.can_do_online ? BADGE_ONLINE : BADGE_COUNTER}
+      </p>
+
+      <dl class="summary__facts">
+        <div class="summary__fact">
+          <dt>Bayaran</dt>
+          <dd data-summary-fee data-testid="summary-fee">{first.fee}</dd>
+        </div>
+        <div class="summary__fact">
+          <dt>Tempoh</dt>
+          <dd data-summary-duration data-testid="summary-duration">{first.duration}</dd>
+        </div>
+        <div class="summary__fact">
+          <dt>Pilihan</dt>
+          <dd data-summary-label data-testid="summary-variant">{first.label_ms}</dd>
+        </div>
+      </dl>
+
+      <a
+        class="summary__link"
+        href={first.official_url}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-official-link
+        data-testid="official-link"
+      >
+        Buka halaman rasmi
+        <span class="summary__host" data-official-host>({hostnameOf(first.official_url)})</span>
+      </a>
+    </section>
+
+    <section class="variants" aria-labelledby="pilihan-tajuk">
+      <h2 class="variants__legend" id="pilihan-tajuk">Pilih keadaan anda</h2>
+      <div
+        class="variants__group"
+        role="group"
+        aria-labelledby="pilihan-tajuk"
+        data-testid="variant-switcher"
+      >
+        {
+          variants.map((variant, index) => (
+            <button
+              type="button"
+              class="variant"
+              data-variant-id={variant.id}
+              aria-pressed={index === 0 ? 'true' : 'false'}
+              disabled
+            >
+              {variant.label_ms}
+            </button>
+          ))
+        }
+      </div>
+      <noscript>
+        <p class="notice">
+          JavaScript dimatikan, jadi butang pilihan di atas tidak berfungsi. Halaman ini menunjukkan
+          pilihan pertama sahaja, iaitu {first.label_ms}. Hidupkan JavaScript untuk menukar pilihan
+          dan untuk menyimpan tanda pada senarai dokumen.
+        </p>
+      </noscript>
+    </section>
+
+    {
+      renderedSections.map((section) =>
+        section.heading === DOCUMENTS_HEADING_MS ? (
+          <section class="procedure__section" id={section.slug}>
+            <div class="checklist-head">
+              <h2>{section.heading}</h2>
+              <button type="button" class="checklist-clear" data-testid="clear-ticks" hidden>
+                Kosongkan senarai
+              </button>
+            </div>
+            <ul class="checklist" data-testid="document-checklist">
+              {section.items.map((item, index) => (
+                <li>
+                  <label class="checklist__row" for={`dokumen-${index}`}>
+                    <input type="checkbox" id={`dokumen-${index}`} />
+                    <span class="checklist__label">{item}</span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : (
+          <section class="procedure__section" id={section.slug || undefined}>
+            {section.heading && <h2>{section.heading}</h2>}
+            <Fragment set:html={section.html} />
+          </section>
+        ),
+      )
+    }
+  </article>
+
+  <script type="application/json" id="urus-procedure-data" is:inline set:html={clientJson} />
+
+  <script>
+    /**
+     * Progressive enhancement for the procedure page.
+     *
+     * The page is already complete for the first variant when this runs. All
+     * this does is let a visitor switch variants without a reload, and remember
+     * their variant and their ticks between visits.
+     */
+    interface VariantData {
+      id: string;
+      label: string;
+      fee: string;
+      duration: string;
+      online: boolean;
+      url: string;
+    }
+
+    interface ProcedureData {
+      procedureId: string;
+      documentCount: number;
+      badgeOnline: string;
+      badgeCounter: string;
+      variants: VariantData[];
+    }
+
+    /**
+     * localStorage throws rather than returns in Safari private mode and when a
+     * browser blocks storage for the origin. None of that may break the page,
+     * so every access is wrapped and a failure just means nothing persists.
+     */
+    function safeRead(key: string): string | null {
+      try {
+        return window.localStorage.getItem(key);
+      } catch {
+        return null;
+      }
+    }
+
+    function safeWrite(key: string, value: string): void {
+      try {
+        window.localStorage.setItem(key, value);
+      } catch {
+        /* storage unavailable or full: persistence is optional, the page is not */
+      }
+    }
+
+    function safeRemove(key: string): void {
+      try {
+        window.localStorage.removeItem(key);
+      } catch {
+        /* see safeWrite */
+      }
+    }
+
+    function hostnameOf(url: string): string {
+      try {
+        return new URL(url).hostname;
+      } catch {
+        return '';
+      }
+    }
+
+    function start(): void {
+      const dataEl = document.getElementById('urus-procedure-data');
+      const summary = document.querySelector<HTMLElement>('[data-testid="summary-panel"]');
+      const switcher = document.querySelector<HTMLElement>('[data-testid="variant-switcher"]');
+      const checklist = document.querySelector<HTMLElement>('[data-testid="document-checklist"]');
+      if (!dataEl || !dataEl.textContent || !summary || !switcher || !checklist) return;
+
+      let data: ProcedureData;
+      try {
+        data = JSON.parse(dataEl.textContent) as ProcedureData;
+      } catch {
+        return;
+      }
+      const first = data.variants && data.variants[0];
+      if (!first) return;
+
+      const badgeEl = summary.querySelector<HTMLElement>('[data-summary-badge]');
+      const feeEl = summary.querySelector<HTMLElement>('[data-summary-fee]');
+      const durationEl = summary.querySelector<HTMLElement>('[data-summary-duration]');
+      const labelEl = summary.querySelector<HTMLElement>('[data-summary-label]');
+      const linkEl = summary.querySelector<HTMLAnchorElement>('[data-official-link]');
+      const hostEl = summary.querySelector<HTMLElement>('[data-official-host]');
+
+      const buttons = Array.from(
+        switcher.querySelectorAll<HTMLButtonElement>('button[data-variant-id]'),
+      );
+      const boxes = Array.from(
+        checklist.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'),
+      );
+      const clearButton = document.querySelector<HTMLButtonElement>('[data-testid="clear-ticks"]');
+
+      const variantKey = 'urus:variant:' + data.procedureId;
+      const ticksKey = (variantId: string): string =>
+        'urus:ticks:' + data.procedureId + ':' + variantId;
+
+      let currentId = first.id;
+
+      /**
+       * Ticks are stored with the item count they were saved against. If the
+       * document list has since changed, the stored ticks describe a different
+       * list and are dropped rather than applied to the wrong rows.
+       */
+      function readTicks(variantId: string): number[] {
+        const raw = safeRead(ticksKey(variantId));
+        if (!raw) return [];
+        try {
+          const parsed = JSON.parse(raw) as { n?: unknown; ticked?: unknown };
+          if (!parsed || parsed.n !== data.documentCount || !Array.isArray(parsed.ticked))
+            return [];
+          return parsed.ticked.filter(
+            (index): index is number =>
+              typeof index === 'number' && index >= 0 && index < boxes.length,
+          );
+        } catch {
+          return [];
+        }
+      }
+
+      function writeTicks(variantId: string): void {
+        const ticked: number[] = [];
+        boxes.forEach((box, index) => {
+          if (box.checked) ticked.push(index);
+        });
+        if (ticked.length === 0) {
+          safeRemove(ticksKey(variantId));
+          return;
+        }
+        safeWrite(ticksKey(variantId), JSON.stringify({ n: data.documentCount, ticked }));
+      }
+
+      function applyVariant(variantId: string, persist: boolean): void {
+        let variant = first;
+        for (const candidate of data.variants) {
+          if (candidate.id === variantId) variant = candidate;
+        }
+        currentId = variant.id;
+
+        if (badgeEl) {
+          badgeEl.textContent = variant.online ? data.badgeOnline : data.badgeCounter;
+          badgeEl.classList.toggle('badge--online', variant.online);
+          badgeEl.classList.toggle('badge--counter', !variant.online);
+        }
+        if (feeEl) feeEl.textContent = variant.fee;
+        if (durationEl) durationEl.textContent = variant.duration;
+        if (labelEl) labelEl.textContent = variant.label;
+        if (linkEl) linkEl.href = variant.url;
+        if (hostEl) hostEl.textContent = '(' + hostnameOf(variant.url) + ')';
+
+        for (const button of buttons) {
+          button.setAttribute('aria-pressed', String(button.dataset.variantId === variant.id));
+        }
+
+        const ticked = readTicks(variant.id);
+        boxes.forEach((box, index) => {
+          box.checked = ticked.indexOf(index) !== -1;
+        });
+
+        if (persist) safeWrite(variantKey, variant.id);
+      }
+
+      for (const button of buttons) {
+        button.disabled = false;
+        button.addEventListener('click', () => {
+          const id = button.dataset.variantId;
+          if (id) applyVariant(id, true);
+        });
+      }
+
+      for (const box of boxes) {
+        box.addEventListener('change', () => writeTicks(currentId));
+      }
+
+      if (clearButton) {
+        clearButton.hidden = false;
+        clearButton.addEventListener('click', () => {
+          for (const box of boxes) box.checked = false;
+          // Writing an empty list removes this variant's key and nothing else.
+          writeTicks(currentId);
+        });
+      }
+
+      const stored = safeRead(variantKey);
+      let restored = first.id;
+      for (const candidate of data.variants) {
+        if (candidate.id === stored) restored = candidate.id;
+      }
+      applyVariant(restored, false);
+    }
+
+    start();
+  </script>
+</BaseLayout>
