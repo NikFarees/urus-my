@@ -42,9 +42,51 @@ test('a procedures entry with no matching proceduresEn entry fails', () => {
   assert.throws(
     () =>
       validateProceduresCollections(
-        path.join(FIXTURES, 'valid', 'procedures'),
-        path.join(FIXTURES, 'bad-category', 'procedures-en'), // deliberately empty
+        path.join(FIXTURES, 'no-english-counterpart', 'procedures'),
+        path.join(FIXTURES, 'no-english-counterpart', 'procedures-en'), // intentionally absent
       ),
     /no matching proceduresEn entry/,
+  );
+});
+
+test('cross-validation passes on two empty collections', () => {
+  assert.doesNotThrow(() =>
+    validateProceduresCollections(
+      path.join(FIXTURES, 'empty', 'procedures'),
+      path.join(FIXTURES, 'empty', 'procedures-en'),
+    ),
+  );
+});
+
+test('a heading at the wrong level (H3 instead of H2) fails cross-validation', () => {
+  assert.throws(
+    () =>
+      validateProceduresCollections(
+        path.join(FIXTURES, 'wrong-heading-level', 'procedures'),
+        path.join(FIXTURES, 'wrong-heading-level', 'procedures-en-does-not-exist'),
+      ),
+    /missing required heading "## Dokumen kena bawa"/,
+  );
+});
+
+test('a procedure nested one directory deep is found and a variant mismatch there is caught', () => {
+  assert.throws(
+    () =>
+      validateProceduresCollections(
+        path.join(FIXTURES, 'nested-procedure', 'procedures'),
+        path.join(FIXTURES, 'nested-procedure', 'procedures-en'),
+      ),
+    /variant ids disagree/,
+  );
+});
+
+test('heading text appearing mid-paragraph does not satisfy the heading check', () => {
+  assert.throws(
+    () =>
+      validateProceduresCollections(
+        path.join(FIXTURES, 'heading-in-prose', 'procedures'),
+        path.join(FIXTURES, 'heading-in-prose', 'procedures-en-does-not-exist'),
+      ),
+    /missing required heading "## Dokumen kena bawa"/,
   );
 });

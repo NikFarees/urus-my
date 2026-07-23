@@ -34,35 +34,58 @@ export interface ParsedMarkdownEntry {
   filePath: string;
 }
 
-/** Read every `.md` file in a directory (non-recursive) and parse its frontmatter + body. */
+/**
+ * Recursively collect every `.md` file under `dir`, matching the recursive
+ * `**\/*.md` glob pattern `src/content.config.ts` uses to load content — a
+ * non-recursive scan here would silently skip procedures Astro still renders
+ * from subdirectories.
+ */
+function collectMarkdownFiles(dir: string): string[] {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      return collectMarkdownFiles(fullPath);
+    }
+    return entry.isFile() && entry.name.endsWith('.md') ? [fullPath] : [];
+  });
+}
+
+/** Read every `.md` file under a directory (recursively) and parse its frontmatter + body. */
 export function readMarkdownDir(dir: string): ParsedMarkdownEntry[] {
   if (!fs.existsSync(dir)) {
     return [];
   }
-  return fs
-    .readdirSync(dir)
-    .filter((name) => name.endsWith('.md'))
-    .map((name) => {
-      const filePath = path.join(dir, name);
-      const raw = fs.readFileSync(filePath, 'utf-8');
-      const parsed = matter(raw);
-      return {
-        id: path.basename(name, '.md'),
-        data: parsed.data,
-        content: parsed.content,
-        filePath,
-      };
-    });
+  return collectMarkdownFiles(dir).map((filePath) => {
+    const raw = fs.readFileSync(filePath, 'utf-8');
+    const parsed = matter(raw);
+    // Posix-style relative path (matching Astro's glob loader id), extension stripped.
+    const relativePath = path.relative(dir, filePath).split(path.sep).join('/');
+    return {
+      id: relativePath.slice(0, -path.extname(relativePath).length),
+      data: parsed.data,
+      content: parsed.content,
+      filePath,
+    };
+  });
 }
 
-/** Throw with a message naming the file when a required heading is absent. */
+/**
+ * Throw with a message naming the file when a required heading is absent.
+ *
+ * A heading only counts if it appears as its own line (after trimming
+ * trailing whitespace/`\r`): a bare substring match would also accept a
+ * heading rendered at the wrong level (e.g. `### Dokumen kena bawa`, which
+ * contains `## Dokumen kena bawa` as a substring) or the same words
+ * appearing mid-paragraph in the body.
+ */
 export function assertHeadingsPresent(
   content: string,
   headings: readonly string[],
   filePath: string,
 ): void {
+  const lines = content.split('\n').map((line) => line.trimEnd());
   for (const heading of headings) {
-    if (!content.includes(heading)) {
+    if (!lines.includes(heading)) {
       throw new Error(`${filePath}: missing required heading "${heading}"`);
     }
   }
