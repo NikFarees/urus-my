@@ -5,8 +5,9 @@ title_en: 'Change the address on your MyKad'
 agency: 'Jabatan Pendaftaran Negara'
 agency_short: 'JPN'
 category: identiti
-last_verified: 2026-07-23
+last_verified: 2026-04-17
 verified_by: '@nikfarees'
+source_note: 'Laman www.jpn.gov.my tak dapat dihubungi masa semakan dibuat, jadi nilai dalam halaman ini diambil daripada salinan Internet Archive bagi laman JPN sendiri, ditangkap pada 17 April 2026 dan 23 Jun 2026.'
 variants:
   - id: warganegara
     label_ms: 'Warganegara'
@@ -58,7 +59,10 @@ variants:
 ## Rujukan rasmi
 
 - [Permohonan Gantian Tukar Alamat Kad Pengenalan, Jabatan Pendaftaran Negara](https://www.jpn.gov.my/my/perkhidmatan/kad-pengenalan/mykad-tukar-alamat)
+- [Salinan Internet Archive bagi halaman di atas, ditangkap 17 April 2026](https://web.archive.org/web/20260417034351/https://www.jpn.gov.my/my/perkhidmatan/kad-pengenalan/mykad-tukar-alamat)
 - [Permohonan Gantian Kad Pengenalan 18 Tahun, Jabatan Pendaftaran Negara](https://www.jpn.gov.my/my/perkhidmatan/kad-pengenalan/mykad-ganti)
+- [Salinan Internet Archive bagi halaman di atas, ditangkap 17 April 2026](https://web.archive.org/web/20260417024136/https://www.jpn.gov.my/my/perkhidmatan/kad-pengenalan/mykad-ganti)
 - [Soalan Lazim Kad Pengenalan, Jabatan Pendaftaran Negara](https://www.jpn.gov.my/my/soalan-lazim/soalan-lazim-kad-pengenalan)
+- [Salinan Internet Archive bagi halaman di atas, ditangkap 23 Jun 2026](https://web.archive.org/web/20260623064916/https://www.jpn.gov.my/my/soalan-lazim/soalan-lazim-kad-pengenalan)
 - [Sistem Temujanji JPN](https://mytemujanji.jpn.gov.my/)
 - [Penukaran Alamat MyKad, portal MyGovernment](https://www.malaysia.gov.my/my/categories/pengenalan-diri/daftar-kad-pengenalan/penukaran-alamat-mykad)

@@ -37,3 +37,28 @@ test('a procedure with a bad category fails schema validation', () => {
     );
   }
 });
+
+test('a procedure with no source_note still passes schema validation', () => {
+  const [entry] = readMarkdownDir(path.join(FIXTURES, 'valid', 'procedures'));
+  const result = procedureSchema.safeParse(entry.data);
+  assert.equal(result.success, true);
+  if (result.success) {
+    assert.equal(result.data.source_note, undefined);
+  }
+});
+
+test('a procedure with a source_note validates and keeps the value', () => {
+  const [entry] = readMarkdownDir(path.join(FIXTURES, 'valid', 'procedures'));
+  const withNote = {
+    ...(entry.data as Record<string, unknown>),
+    source_note: 'Sumber ini dibaca daripada salinan Internet Archive kerana laman rasmi tidak dapat dihubungi.',
+  };
+  const result = procedureSchema.safeParse(withNote);
+  assert.equal(result.success, true);
+  if (result.success) {
+    assert.equal(
+      result.data.source_note,
+      'Sumber ini dibaca daripada salinan Internet Archive kerana laman rasmi tidak dapat dihubungi.',
+    );
+  }
+});

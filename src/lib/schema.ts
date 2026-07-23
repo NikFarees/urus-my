@@ -43,6 +43,7 @@ export const procedureSchema = z.object({
   category: z.enum(CATEGORIES),
   last_verified: z.coerce.date(),
   verified_by: z.string().min(1),
+  source_note: z.string().min(1).optional(),
   variants: z.array(procedureVariantSchema).min(1),
 });
 

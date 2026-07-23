@@ -41,7 +41,10 @@ variants:
 ## Official references
 
 - [Application to Change Identity Card Address, National Registration Department](https://www.jpn.gov.my/my/perkhidmatan/kad-pengenalan/mykad-tukar-alamat)
+- [Internet Archive capture of the page above, taken 17 April 2026](https://web.archive.org/web/20260417034351/https://www.jpn.gov.my/my/perkhidmatan/kad-pengenalan/mykad-tukar-alamat)
 - [Application for Identity Card Replacement at 18, National Registration Department](https://www.jpn.gov.my/my/perkhidmatan/kad-pengenalan/mykad-ganti)
+- [Internet Archive capture of the page above, taken 17 April 2026](https://web.archive.org/web/20260417024136/https://www.jpn.gov.my/my/perkhidmatan/kad-pengenalan/mykad-ganti)
 - [Identity Card FAQ, National Registration Department](https://www.jpn.gov.my/my/soalan-lazim/soalan-lazim-kad-pengenalan)
+- [Internet Archive capture of the page above, taken 23 June 2026](https://web.archive.org/web/20260623064916/https://www.jpn.gov.my/my/soalan-lazim/soalan-lazim-kad-pengenalan)
 - [JPN Appointment System](https://mytemujanji.jpn.gov.my/)
 - [MyKad Address Change, MyGovernment portal](https://www.malaysia.gov.my/my/categories/pengenalan-diri/daftar-kad-pengenalan/penukaran-alamat-mykad)
