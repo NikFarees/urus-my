@@ -1,0 +1,63 @@
+import { z } from 'zod';
+
+/**
+ * Zod schemas for the `procedures` (Malay source of truth) and `proceduresEn`
+ * (English translation) content collections.
+ *
+ * These are plain zod schemas (not imported from `astro:content`) on purpose:
+ * `astro:content` is a virtual module that only resolves inside Astro's own
+ * build/dev pipeline, so it cannot be imported from plain Node scripts or
+ * `node:test` files. Keeping the schemas here lets both `src/content/config.ts`
+ * and the unit tests import the exact same validation logic.
+ */
+
+export const CATEGORIES = [
+  'identiti',
+  'kenderaan',
+  'cukai',
+  'perniagaan',
+  'keluarga',
+  'kewangan',
+] as const;
+
+export const KEBAB_CASE_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+export const procedureVariantSchema = z.object({
+  id: z.string().min(1),
+  label_ms: z.string().min(1),
+  label_en: z.string().min(1),
+  fee: z.string().min(1),
+  duration: z.string().min(1),
+  can_do_online: z.boolean(),
+  official_url: z.string().url(),
+});
+
+export type ProcedureVariant = z.infer<typeof procedureVariantSchema>;
+
+export const procedureSchema = z.object({
+  id: z.string().regex(KEBAB_CASE_RE, 'id must be kebab-case'),
+  title_ms: z.string().min(1),
+  title_en: z.string().min(1),
+  agency: z.string().min(1),
+  agency_short: z.string().min(1),
+  category: z.enum(CATEGORIES),
+  last_verified: z.coerce.date(),
+  verified_by: z.string().min(1),
+  variants: z.array(procedureVariantSchema).min(1),
+});
+
+export type Procedure = z.infer<typeof procedureSchema>;
+
+export const procedureEnVariantSchema = z.object({
+  id: z.string().min(1),
+  label_en: z.string().min(1),
+});
+
+export type ProcedureEnVariant = z.infer<typeof procedureEnVariantSchema>;
+
+export const procedureEnSchema = z.object({
+  id: z.string().regex(KEBAB_CASE_RE, 'id must be kebab-case'),
+  variants: z.array(procedureEnVariantSchema).min(1),
+});
+
+export type ProcedureEn = z.infer<typeof procedureEnSchema>;
