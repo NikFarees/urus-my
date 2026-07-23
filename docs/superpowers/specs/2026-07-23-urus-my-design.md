@@ -89,7 +89,9 @@ The body of the file uses fixed section headings so the renderer can find them:
 
 `Dokumen kena bawa` is parsed into the tickable checklist. Every item in `Rujukan rasmi` carries the government URL the claim came from.
 
-English content lives in a parallel file under `src/content/procedures-en/` sharing the same `id`. Keeping translations in separate files rather than duplicated frontmatter keys means a translator can work on one file without touching the Malay source.
+Translation is split by length rather than by file. Short strings that must stay aligned with structure (titles, variant labels) carry `_ms` and `_en` suffixes in the frontmatter, because a variant label separated from its variant id drifts out of sync. Body prose lives in a parallel file under `src/content/procedures-en/` sharing the same `id`, so a translator can rewrite whole sections without touching the Malay source or risking a merge conflict in shared frontmatter.
+
+The build fails if a Malay procedure has no English counterpart, or if the two disagree on variant ids.
 
 ## Features for v1
 
