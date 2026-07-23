@@ -15,6 +15,8 @@ variants:
     duration: '1 hari bekerja'
     can_do_online: false
     official_url: 'https://www.jpn.gov.my/'
+    documents:
+      - 'Sijil kelahiran asal'
   - id: online
     label_ms: 'Dalam talian'
     label_en: 'Online'
@@ -22,16 +24,13 @@ variants:
     duration: 'Serta-merta'
     can_do_online: true
     official_url: 'https://www.jpn.gov.my/'
+    documents:
+      - 'Nombor rujukan permohonan'
 ---
 
 ## Siapa layak
 
 Warganegara Malaysia yang berumur 12 tahun ke atas.
-
-## Dokumen kena bawa
-
-- Sijil kelahiran asal
-- Gambar berukuran pasport
 
 ## Langkah
 

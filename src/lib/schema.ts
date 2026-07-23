@@ -30,6 +30,15 @@ export const procedureVariantSchema = z.object({
   duration: z.string().min(1),
   can_do_online: z.boolean(),
   official_url: z.url(),
+  /**
+   * The "what do I bring" checklist for this variant, one string per tickable
+   * item. It lives on the variant rather than on the procedure because a
+   * counter renewal in Malaysia and a counter renewal in Singapore genuinely
+   * ask for different papers, and a merged list makes the reader work out which
+   * lines are theirs. At least one item is required: a variant nobody can
+   * prepare for is not a variant worth offering.
+   */
+  documents: z.array(z.string().trim().min(1)).min(1),
 });
 
 export type ProcedureVariant = z.infer<typeof procedureVariantSchema>;

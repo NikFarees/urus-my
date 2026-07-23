@@ -15,6 +15,12 @@ variants:
     duration: '10 minit bagi pembayaran kompaun di kaunter, mengikut piagam pelanggan JPJ'
     can_do_online: true
     official_url: 'https://www.jpj.gov.my/pusat-media-3/informasi-perkhidmatan-jpj/penguatkuasaan/cara-membayar-saman-jpj/'
+    documents:
+      - 'Nombor kad pengenalan atau nombor pendaftaran kenderaan, untuk semakan'
+      - 'Nombor saman'
+      - 'Kad debit, kad kredit atau kad prabayar Mastercard atau Visa, atau akaun perbankan internet FPX yang aktif'
+      - 'Saman asal JPJ P22, kalau membayar di kaunter JPJ'
+      - 'Laporan PG2, kalau saman anda ada Notis PG1'
   - id: pdrm
     label_ms: 'Saman polis'
     label_en: 'Police summons'
@@ -22,6 +28,10 @@ variants:
     duration: 'Rekod saman dikemas kini sebaik bayaran dibuat. Resit sampai ke emel berdaftar dalam 48 jam'
     can_do_online: true
     official_url: 'https://mybayar.rmp.gov.my/'
+    documents:
+      - 'Nombor kad pengenalan atau nombor pendaftaran kenderaan, untuk semakan'
+      - 'Nombor saman'
+      - 'Kad debit, kad kredit atau kad prabayar Mastercard atau Visa, atau akaun perbankan internet FPX yang aktif'
   - id: pbt
     label_ms: 'Kompaun pihak berkuasa tempatan, contoh DBKL'
     label_en: 'Local council compound, DBKL example'
@@ -29,6 +39,14 @@ variants:
     duration: 'Kompaun trafik DBKL kena dibayar dalam 14 hari'
     can_do_online: true
     official_url: 'https://www.dbkl.gov.my/perkhidmatan-dalam-talian/e-rayuan'
+    documents:
+      - 'Nombor kad pengenalan atau nombor pendaftaran kenderaan, untuk semakan'
+      - 'Nombor notis kompaun'
+      - 'Kad debit, kad kredit atau kad prabayar Mastercard atau Visa, atau akaun perbankan internet FPX yang aktif'
+      - 'Kad pengenalan dan surat saman, kalau kes ini sudah sampai ke mahkamah'
+      - 'Surat kuasa daripada pengarah atau pemilik, kalau syarikat atau firma yang menerima saman dan wakil yang hadir ke mahkamah'
+      - 'Salinan resit bayaran, kalau anda sudah bayar tetapi masih menerima surat peringatan'
+      - 'Dokumen jualan kenderaan atau pengesahan JPJ tentang pemunya pada tarikh kesalahan, kalau kenderaan sudah dijual sebelum tarikh itu'
 ---
 
 ## Siapa layak
@@ -37,17 +55,6 @@ variants:
 - Untuk MyBayar PDRM, pendaftaran dibuka kepada warganegara Malaysia dan Pemastautin Tetap yang berumur 18 tahun ke atas, dan pengguna mesti sudah ada rekod atau transaksi dalam sistem MyBayar.
 - Pengguna MyBayar tidak boleh menyemak atau membayar bagi pihak orang lain.
 - Kompaun DBKL boleh disemak menggunakan nombor kenderaan atau nombor kad pengenalan.
-
-## Dokumen kena bawa
-
-- Nombor kad pengenalan atau nombor pendaftaran kenderaan, untuk semakan
-- Nombor saman atau nombor notis kompaun
-- Kad debit, kad kredit atau kad prabayar Mastercard atau Visa, atau akaun perbankan internet FPX yang aktif
-- Saman asal JPJ P22, kalau membayar di kaunter JPJ
-- Laporan PG2, kalau saman JPJ anda ada Notis PG1
-- Kad pengenalan dan surat saman, kalau saman itu memerlukan kehadiran di mahkamah
-- Surat kuasa daripada pengarah atau pemilik, kalau syarikat atau firma yang menerima saman dan wakil yang hadir ke mahkamah
-- Salinan resit bayaran, kalau anda sudah bayar tetapi masih menerima surat peringatan
 
 ## Langkah
 

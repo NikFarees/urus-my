@@ -16,6 +16,10 @@ variants:
     duration: '30 minit kalau kutipan di pejabat JPN yang ada mesin cetakan teragih, 5 hari bekerja di cawangan di Semenanjung, 7 hari bekerja di Sabah, Sarawak dan Labuan'
     can_do_online: false
     official_url: 'https://www.jpn.gov.my/my/perkhidmatan/kad-pengenalan/mykad-tukar-alamat'
+    documents:
+      - 'Kad pengenalan asal, iaitu MyKad atau MyPR'
+      - 'Satu dokumen sokongan alamat baharu, asal atau salinan yang disahkan. Yang diterima ialah bil elektrik, bil air, bil pembentungan, bil utiliti, cukai pintu, cukai taksiran, borang taksiran cukai pendapatan, perjanjian jual beli rumah, perjanjian sewa rumah, resit sewa rumah, atau surat sokongan daripada Penghulu, Ketua Kampung, Tuai Rumah, ADUN, Ahli Parlimen, majikan atau Angkatan Tentera Malaysia'
+      - 'Ibu, bapa atau penjaga hadir bersama, kalau pemohon bawah 18 tahun'
   - id: bukan-warganegara
     label_ms: 'Bukan warganegara'
     label_en: 'Non-citizen'
@@ -23,6 +27,10 @@ variants:
     duration: 'JPN tidak menyiarkan tempoh siap bagi bukan warganegara. Piagam 30 minit, 5 hari dan 7 hari itu dinyatakan untuk permohonan warganegara sahaja'
     can_do_online: false
     official_url: 'https://www.jpn.gov.my/my/perkhidmatan/kad-pengenalan/mykad-tukar-alamat'
+    documents:
+      - 'Kad pengenalan asal, iaitu MyKad atau MyPR'
+      - 'Satu dokumen sokongan alamat baharu, asal atau salinan yang disahkan. Yang diterima ialah bil elektrik, bil air, bil pembentungan, bil utiliti, cukai pintu, cukai taksiran, borang taksiran cukai pendapatan, perjanjian jual beli rumah, perjanjian sewa rumah, resit sewa rumah, atau surat sokongan daripada Penghulu, Ketua Kampung, Tuai Rumah, ADUN, Ahli Parlimen, majikan atau Angkatan Tentera Malaysia'
+      - 'Ibu, bapa atau penjaga hadir bersama, kalau pemohon bawah 18 tahun'
 ---
 
 ## Siapa layak
@@ -31,12 +39,6 @@ variants:
 - Pemohon mesti hadir sendiri di mana-mana kaunter JPN. Tiada saluran dalam talian untuk urusan ini.
 - Alamat baharu mesti alamat tinggal tetap di dalam Malaysia. Alamat tempat kerja, pejabat, organisasi atau peti surat tidak dibenarkan.
 - Pemohon bawah 18 tahun kena hadir bersama ibu, bapa atau penjaga.
-
-## Dokumen kena bawa
-
-- Kad pengenalan asal, iaitu MyKad atau MyPR
-- Satu dokumen sokongan alamat baharu, asal atau salinan yang disahkan. Yang diterima ialah bil elektrik, bil air, bil pembentungan, bil utiliti, cukai pintu, cukai taksiran, borang taksiran cukai pendapatan, perjanjian jual beli rumah, perjanjian sewa rumah, resit sewa rumah, atau surat sokongan daripada Penghulu, Ketua Kampung, Tuai Rumah, ADUN, Ahli Parlimen, majikan atau Angkatan Tentera Malaysia
-- Ibu, bapa atau penjaga hadir bersama, kalau pemohon bawah 18 tahun
 
 ## Langkah
 

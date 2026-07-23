@@ -3,8 +3,9 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import {
   DOCUMENTS_HEADING_MS,
-  extractListItems,
+  eligibilityIndex,
   splitSections,
+  slugify,
   type ProcedureSection,
 } from '../../lib/procedure-body';
 import { renderMarkdown } from '../../lib/render-markdown';
@@ -27,19 +28,30 @@ const first = variants[0]!;
 
 const sections = splitSections(entry.body ?? '');
 
-/** Section markdown pre-rendered to HTML, except the checklist which is built from its bullets. */
-type RenderedSection = ProcedureSection & { html: string | null; items: string[] };
+/** Section markdown pre-rendered to HTML. The checklist is not one of these: it comes from the variant. */
+type RenderedSection = ProcedureSection & { html: string };
 
 const renderedSections: RenderedSection[] = await Promise.all(
-  sections.map(async (section) => {
-    if (section.heading === DOCUMENTS_HEADING_MS) {
-      return { ...section, html: null, items: extractListItems(section.markdown) };
-    }
-    return { ...section, html: await renderMarkdown(section.markdown), items: [] };
-  }),
+  sections.map(async (section) => ({ ...section, html: await renderMarkdown(section.markdown) })),
 );
 
-const documentItems = renderedSections.find((s) => s.heading === DOCUMENTS_HEADING_MS)?.items ?? [];
+/**
+ * The checklist is rendered by this template, not by the body, so it has to be
+ * placed. It goes straight after `Siapa layak`, which is where the body used to
+ * carry it, so a reader still settles eligibility before packing a bag. The
+ * content validator requires that heading, so the fallback only matters for a
+ * body that would already have failed the build.
+ */
+const documentsSlug = slugify(DOCUMENTS_HEADING_MS);
+const checklistAfter = eligibilityIndex(renderedSections);
+const sectionsBeforeChecklist =
+  checklistAfter === -1 ? [] : renderedSections.slice(0, checklistAfter + 1);
+const sectionsAfterChecklist =
+  checklistAfter === -1 ? renderedSections : renderedSections.slice(checklistAfter + 1);
+
+// The first variant's list is what the server renders, so the page is complete
+// and correct for that variant with no JavaScript at all.
+const documentItems = first.documents;
 
 function hostnameOf(url: string): string {
   try {
@@ -59,7 +71,6 @@ const BADGE_COUNTER = 'Kena pergi kaunter';
  */
 const clientData = {
   procedureId: procedure.id,
-  documentCount: documentItems.length,
   badgeOnline: BADGE_ONLINE,
   badgeCounter: BADGE_COUNTER,
   variants: variants.map((variant) => ({
@@ -69,6 +80,7 @@ const clientData = {
     duration: variant.duration,
     online: variant.can_do_online,
     url: variant.official_url,
+    documents: variant.documents,
   })),
 };
 
@@ -150,41 +162,53 @@ const clientJson = JSON.stringify(clientData).replace(/</g, '\\u003c');
       </div>
       <noscript>
         <p class="notice">
-          JavaScript dimatikan, jadi butang pilihan di atas tidak berfungsi. Halaman ini menunjukkan
-          pilihan pertama sahaja, iaitu {first.label_ms}. Hidupkan JavaScript untuk menukar pilihan
-          dan untuk menyimpan tanda pada senarai dokumen.
+          JavaScript dimatikan, jadi butang pilihan di atas tidak berfungsi. Ringkasan dan senarai
+          dokumen di bawah adalah untuk pilihan pertama sahaja, iaitu {first.label_ms}. Hidupkan
+          JavaScript untuk menukar pilihan dan untuk menyimpan tanda pada senarai dokumen.
         </p>
       </noscript>
     </section>
 
     {
-      renderedSections.map((section) =>
-        section.heading === DOCUMENTS_HEADING_MS ? (
-          <section class="procedure__section" id={section.slug}>
-            <div class="checklist-head">
-              <h2>{section.heading}</h2>
-              <button type="button" class="checklist-clear" data-testid="clear-ticks" hidden>
-                Kosongkan senarai
-              </button>
-            </div>
-            <ul class="checklist" data-testid="document-checklist">
-              {section.items.map((item, index) => (
-                <li>
-                  <label class="checklist__row" for={`dokumen-${index}`}>
-                    <input type="checkbox" id={`dokumen-${index}`} />
-                    <span class="checklist__label">{item}</span>
-                  </label>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : (
-          <section class="procedure__section" id={section.slug || undefined}>
-            {section.heading && <h2>{section.heading}</h2>}
-            <Fragment set:html={section.html} />
-          </section>
-        ),
-      )
+      sectionsBeforeChecklist.map((section) => (
+        <section class="procedure__section" id={section.slug || undefined}>
+          {section.heading && <h2>{section.heading}</h2>}
+          <Fragment set:html={section.html} />
+        </section>
+      ))
+    }
+
+    <section class="procedure__section" id={documentsSlug}>
+      <div class="checklist-head">
+        <h2>{DOCUMENTS_HEADING_MS}</h2>
+        <button type="button" class="checklist-clear" data-testid="clear-ticks" hidden>
+          Kosongkan senarai
+        </button>
+      </div>
+      <p class="checklist__scope" data-checklist-scope data-testid="checklist-scope">
+        Untuk pilihan: {first.label_ms}
+      </p>
+      <ul class="checklist" data-testid="document-checklist">
+        {
+          documentItems.map((item, index) => (
+            <li>
+              <label class="checklist__row" for={`dokumen-${index}`}>
+                <input type="checkbox" id={`dokumen-${index}`} />
+                <span class="checklist__label">{item}</span>
+              </label>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    {
+      sectionsAfterChecklist.map((section) => (
+        <section class="procedure__section" id={section.slug || undefined}>
+          {section.heading && <h2>{section.heading}</h2>}
+          <Fragment set:html={section.html} />
+        </section>
+      ))
     }
   </article>
 
@@ -205,11 +229,11 @@ const clientJson = JSON.stringify(clientData).replace(/</g, '\\u003c');
       duration: string;
       online: boolean;
       url: string;
+      documents: string[];
     }
 
     interface ProcedureData {
       procedureId: string;
-      documentCount: number;
       badgeOnline: string;
       badgeCounter: string;
       variants: VariantData[];
@@ -268,6 +292,10 @@ const clientJson = JSON.stringify(clientData).replace(/</g, '\\u003c');
       const first = data.variants && data.variants[0];
       if (!first) return;
 
+      // Re-bound after the null guard: the narrowing above does not reach into
+      // the function declarations below, which are hoisted past it.
+      const list = checklist;
+
       const badgeEl = summary.querySelector<HTMLElement>('[data-summary-badge]');
       const feeEl = summary.querySelector<HTMLElement>('[data-summary-fee]');
       const durationEl = summary.querySelector<HTMLElement>('[data-summary-duration]');
@@ -275,11 +303,10 @@ const clientJson = JSON.stringify(clientData).replace(/</g, '\\u003c');
       const linkEl = summary.querySelector<HTMLAnchorElement>('[data-official-link]');
       const hostEl = summary.querySelector<HTMLElement>('[data-official-host]');
 
+      const scopeEl = document.querySelector<HTMLElement>('[data-checklist-scope]');
+
       const buttons = Array.from(
         switcher.querySelectorAll<HTMLButtonElement>('button[data-variant-id]'),
-      );
-      const boxes = Array.from(
-        checklist.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'),
       );
       const clearButton = document.querySelector<HTMLButtonElement>('[data-testid="clear-ticks"]');
 
@@ -288,19 +315,20 @@ const clientJson = JSON.stringify(clientData).replace(/</g, '\\u003c');
         'urus:ticks:' + data.procedureId + ':' + variantId;
 
       let currentId = first.id;
+      /** Checkboxes of the checklist currently on screen. Rebuilt on every variant change. */
+      let boxes: HTMLInputElement[] = [];
 
       /**
-       * Ticks are stored with the item count they were saved against. If the
-       * document list has since changed, the stored ticks describe a different
-       * list and are dropped rather than applied to the wrong rows.
+       * Ticks are stored with the item count they were saved against. If that
+       * variant's document list has since changed, the stored ticks describe a
+       * different list and are dropped rather than applied to the wrong rows.
        */
       function readTicks(variantId: string): number[] {
         const raw = safeRead(ticksKey(variantId));
         if (!raw) return [];
         try {
           const parsed = JSON.parse(raw) as { n?: unknown; ticked?: unknown };
-          if (!parsed || parsed.n !== data.documentCount || !Array.isArray(parsed.ticked))
-            return [];
+          if (!parsed || parsed.n !== boxes.length || !Array.isArray(parsed.ticked)) return [];
           return parsed.ticked.filter(
             (index): index is number =>
               typeof index === 'number' && index >= 0 && index < boxes.length,
@@ -319,7 +347,44 @@ const clientJson = JSON.stringify(clientData).replace(/</g, '\\u003c');
           safeRemove(ticksKey(variantId));
           return;
         }
-        safeWrite(ticksKey(variantId), JSON.stringify({ n: data.documentCount, ticked }));
+        safeWrite(ticksKey(variantId), JSON.stringify({ n: boxes.length, ticked }));
+      }
+
+      /**
+       * Replace the checklist with this variant's own items.
+       *
+       * Built node by node with `textContent` rather than by assembling an HTML
+       * string, so a document line containing `<` or `&` stays text and can
+       * never become markup.
+       */
+      function renderChecklist(variant: VariantData): void {
+        const items = Array.isArray(variant.documents) ? variant.documents : [];
+        boxes = [];
+        list.replaceChildren();
+
+        items.forEach((text, index) => {
+          const id = 'dokumen-' + index;
+
+          const box = document.createElement('input');
+          box.type = 'checkbox';
+          box.id = id;
+          box.addEventListener('change', () => writeTicks(currentId));
+
+          const text_ = document.createElement('span');
+          text_.className = 'checklist__label';
+          text_.textContent = text;
+
+          const row = document.createElement('label');
+          row.className = 'checklist__row';
+          row.htmlFor = id;
+          row.append(box, text_);
+
+          const item = document.createElement('li');
+          item.append(row);
+          list.append(item);
+
+          boxes.push(box);
+        });
       }
 
       function applyVariant(variantId: string, persist: boolean): void {
@@ -339,11 +404,15 @@ const clientJson = JSON.stringify(clientData).replace(/</g, '\\u003c');
         if (labelEl) labelEl.textContent = variant.label;
         if (linkEl) linkEl.href = variant.url;
         if (hostEl) hostEl.textContent = '(' + hostnameOf(variant.url) + ')';
+        if (scopeEl) scopeEl.textContent = 'Untuk pilihan: ' + variant.label;
 
         for (const button of buttons) {
           button.setAttribute('aria-pressed', String(button.dataset.variantId === variant.id));
         }
 
+        // Ticks are read after the rebuild, because the stored count is checked
+        // against the list now on screen.
+        renderChecklist(variant);
         const ticked = readTicks(variant.id);
         boxes.forEach((box, index) => {
           box.checked = ticked.indexOf(index) !== -1;
@@ -358,10 +427,6 @@ const clientJson = JSON.stringify(clientData).replace(/</g, '\\u003c');
           const id = button.dataset.variantId;
           if (id) applyVariant(id, true);
         });
-      }
-
-      for (const box of boxes) {
-        box.addEventListener('change', () => writeTicks(currentId));
       }
 
       if (clearButton) {

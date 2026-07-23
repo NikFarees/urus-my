@@ -384,6 +384,14 @@ main {
   border-color: var(--link);
 }
 
+/* Names the variant the list belongs to, so a printed or scrolled page still
+   says which of the six checklists this is. */
+.checklist__scope {
+  margin: 0.35rem 0 0.75rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
 .checklist {
   margin: 0;
   padding: 0;

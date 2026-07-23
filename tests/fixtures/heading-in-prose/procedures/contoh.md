@@ -15,16 +15,14 @@ variants:
     duration: '1 hari bekerja'
     can_do_online: false
     official_url: 'https://www.jpn.gov.my/'
+    documents:
+      - 'Sijil kelahiran asal'
 ---
 
 ## Siapa layak
 
-Warganegara Malaysia. Sila ambil perhatian: ## Dokumen kena bawa disenaraikan
+Warganegara Malaysia. Sila ambil perhatian: ## Langkah penuh disenaraikan
 di laman rasmi, bukan di sini.
-
-## Langkah
-
-1. Pergi ke kaunter.
 
 ## Jebakan biasa
 

@@ -1,23 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import {
-  DOCUMENTS_HEADING_MS,
-  extractListItems,
-  findSection,
-  splitSections,
-} from '../../src/lib/procedure-body';
+import { eligibilityIndex, findSection, splitSections } from '../../src/lib/procedure-body';
 
 const BODY = `
 ## Siapa layak
 
 - Warganegara Malaysia.
 - Umur 13 tahun ke atas.
-
-## Dokumen kena bawa
-
-- MyKad, atau Dokumen Pengenalan Sementara
-- Pasport Malaysia terakhir yang digunakan
-- Sijil kelahiran pemohon, untuk pemohon bawah 18 tahun
 
 ## Langkah
 
@@ -35,7 +24,7 @@ test('splitSections returns one section per H2, in file order', () => {
   const sections = splitSections(BODY);
   assert.deepEqual(
     sections.map((s) => s.heading),
-    ['Siapa layak', 'Dokumen kena bawa', 'Langkah', 'Jebakan biasa'],
+    ['Siapa layak', 'Langkah', 'Jebakan biasa'],
   );
 });
 
@@ -57,7 +46,7 @@ test('splitSections gives each section a slug usable as an anchor id', () => {
   const sections = splitSections(BODY);
   assert.deepEqual(
     sections.map((s) => s.slug),
-    ['siapa-layak', 'dokumen-kena-bawa', 'langkah', 'jebakan-biasa'],
+    ['siapa-layak', 'langkah', 'jebakan-biasa'],
   );
 });
 
@@ -82,36 +71,16 @@ test('splitSections does not split on a ## line inside a fenced code block', () 
   );
 });
 
-test('extractListItems pulls every top-level bullet as plain text', () => {
-  const docs = findSection(splitSections(BODY), DOCUMENTS_HEADING_MS);
-  assert.ok(docs);
-  assert.deepEqual(extractListItems(docs.markdown), [
-    'MyKad, atau Dokumen Pengenalan Sementara',
-    'Pasport Malaysia terakhir yang digunakan',
-    'Sijil kelahiran pemohon, untuk pemohon bawah 18 tahun',
-  ]);
+test('eligibilityIndex points at the section the checklist is slotted in after', () => {
+  assert.equal(eligibilityIndex(splitSections(BODY)), 0);
 });
 
-test('extractListItems joins a wrapped continuation line into its bullet', () => {
-  assert.deepEqual(extractListItems('- Satu baris\n  sambung di sini\n- Dua\n'), [
-    'Satu baris sambung di sini',
-    'Dua',
-  ]);
+test('eligibilityIndex counts a preamble section before the first H2', () => {
+  assert.equal(eligibilityIndex(splitSections(`Nota pembuka.\n${BODY}`)), 1);
 });
 
-test('extractListItems stops at the first non-list block after the list', () => {
-  assert.deepEqual(extractListItems('- Satu\n- Dua\n\nPerenggan selepas senarai.\n\n- Tiga\n'), [
-    'Satu',
-    'Dua',
-  ]);
-});
-
-test('extractListItems skips an intro paragraph that precedes the list', () => {
-  assert.deepEqual(extractListItems('Bawa yang berikut:\n\n- Satu\n- Dua\n'), ['Satu', 'Dua']);
-});
-
-test('extractListItems returns an empty array when there is no list', () => {
-  assert.deepEqual(extractListItems('Tiada senarai di sini.\n'), []);
+test('eligibilityIndex returns -1 when the eligibility heading is absent', () => {
+  assert.equal(eligibilityIndex(splitSections('## Langkah\n\n1. Pergi ke kaunter.\n')), -1);
 });
 
 test('findSection returns undefined for a heading that is not present', () => {

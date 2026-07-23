@@ -27,14 +27,36 @@ test('mismatched variant ids across languages fail cross-validation', () => {
   );
 });
 
-test('a body missing "Dokumen kena bawa" fails cross-validation', () => {
+test('a body missing "Langkah" fails cross-validation', () => {
   assert.throws(
     () =>
       validateProceduresCollections(
         path.join(FIXTURES, 'missing-heading', 'procedures'),
         path.join(FIXTURES, 'missing-heading', 'procedures-en'),
       ),
-    /missing required heading "## Dokumen kena bawa"/,
+    /missing required heading "## Langkah"/,
+  );
+});
+
+test('a variant with an empty documents list fails cross-validation', () => {
+  assert.throws(
+    () =>
+      validateProceduresCollections(
+        path.join(FIXTURES, 'empty-documents', 'procedures'),
+        path.join(FIXTURES, 'empty-documents', 'procedures-en'),
+      ),
+    /variant "online" has no documents/,
+  );
+});
+
+test('a body that still carries the "Dokumen kena bawa" heading fails cross-validation', () => {
+  assert.throws(
+    () =>
+      validateProceduresCollections(
+        path.join(FIXTURES, 'documents-in-body', 'procedures'),
+        path.join(FIXTURES, 'documents-in-body', 'procedures-en'),
+      ),
+    /heading "## Dokumen kena bawa" is no longer allowed/,
   );
 });
 
@@ -65,7 +87,7 @@ test('a heading at the wrong level (H3 instead of H2) fails cross-validation', (
         path.join(FIXTURES, 'wrong-heading-level', 'procedures'),
         path.join(FIXTURES, 'wrong-heading-level', 'procedures-en-does-not-exist'),
       ),
-    /missing required heading "## Dokumen kena bawa"/,
+    /missing required heading "## Langkah"/,
   );
 });
 
@@ -87,6 +109,6 @@ test('heading text appearing mid-paragraph does not satisfy the heading check', 
         path.join(FIXTURES, 'heading-in-prose', 'procedures'),
         path.join(FIXTURES, 'heading-in-prose', 'procedures-en-does-not-exist'),
       ),
-    /missing required heading "## Dokumen kena bawa"/,
+    /missing required heading "## Langkah"/,
   );
 });

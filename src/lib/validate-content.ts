@@ -1,19 +1,33 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
+import { DOCUMENTS_HEADING_MS } from './procedure-body';
 import { procedureEnSchema, procedureSchema } from './schema';
 
 /**
- * The five required H2 headings for a Malay `procedures` body, in the exact
- * wording the plan mandates.
+ * The required H2 headings for a Malay `procedures` body, in the exact wording
+ * the plan mandates.
+ *
+ * `## Dokumen kena bawa` used to be one of them. It is not any more: the
+ * checklist is per variant now and lives in each variant's `documents` field,
+ * and the page renders the section itself. See `FORBIDDEN_HEADINGS_MS`.
  */
 export const REQUIRED_HEADINGS_MS = [
   '## Siapa layak',
-  '## Dokumen kena bawa',
   '## Langkah',
   '## Jebakan biasa',
   '## Rujukan rasmi',
 ] as const;
+
+/**
+ * Headings a Malay body may no longer carry.
+ *
+ * Without this the old `## Dokumen kena bawa` check would just be deleted, and
+ * a contributor could paste a document list back into the body where nothing
+ * renders it and nothing validates it. Failing the build instead points them at
+ * the variant field that does get rendered.
+ */
+export const FORBIDDEN_HEADINGS_MS = [`## ${DOCUMENTS_HEADING_MS}`] as const;
 
 /**
  * English equivalents used in the `proceduresEn` body.
@@ -91,6 +105,51 @@ export function assertHeadingsPresent(
   }
 }
 
+/**
+ * Throw with a message naming the file when a heading that has been retired is
+ * still present. Same line-anchored matching as `assertHeadingsPresent`, so the
+ * words appearing mid-paragraph do not trip it.
+ */
+export function assertHeadingsAbsent(
+  content: string,
+  headings: readonly string[],
+  filePath: string,
+): void {
+  const lines = content.split('\n').map((line) => line.trimEnd());
+  for (const heading of headings) {
+    if (lines.includes(heading)) {
+      throw new Error(
+        `${filePath}: heading "${heading}" is no longer allowed in the body. ` +
+          `Each variant carries its own checklist in its "documents" field instead.`,
+      );
+    }
+  }
+}
+
+/**
+ * Throw when any variant carries an empty checklist.
+ *
+ * This reads raw frontmatter and runs before the schema does, on purpose. The
+ * schema rejects the same thing, but reports it as a zod issue path like
+ * `variants.1.documents`. On a procedure with six variants that is a worse
+ * message than the variant's own id, and the checklist is the one thing on the
+ * page a reader actually acts on, so the failure deserves to be legible.
+ * Anything that is not shaped like a variant list is left to the schema.
+ */
+export function assertVariantDocuments(data: unknown, filePath: string): void {
+  const variants = (data as { variants?: unknown } | null)?.variants;
+  if (!Array.isArray(variants)) return;
+
+  variants.forEach((raw, index) => {
+    const variant = raw as { id?: unknown; documents?: unknown } | null;
+    const id = typeof variant?.id === 'string' ? variant.id : `#${index}`;
+    const documents = variant?.documents;
+    if (!Array.isArray(documents) || documents.length === 0) {
+      throw new Error(`${filePath}: variant "${id}" has no documents`);
+    }
+  });
+}
+
 function variantIdSet(variants: { id: string }[]): Set<string> {
   return new Set(variants.map((v) => v.id));
 }
@@ -114,11 +173,14 @@ export function validateProcedurePair(
   msEntry: ParsedMarkdownEntry,
   enEntry: ParsedMarkdownEntry | undefined,
 ): void {
+  assertVariantDocuments(msEntry.data, msEntry.filePath);
+
   const msResult = procedureSchema.safeParse(msEntry.data);
   if (!msResult.success) {
     throw new Error(`${msEntry.filePath}: schema validation failed: ${msResult.error.message}`);
   }
   assertHeadingsPresent(msEntry.content, REQUIRED_HEADINGS_MS, msEntry.filePath);
+  assertHeadingsAbsent(msEntry.content, FORBIDDEN_HEADINGS_MS, msEntry.filePath);
 
   if (!enEntry) {
     throw new Error(

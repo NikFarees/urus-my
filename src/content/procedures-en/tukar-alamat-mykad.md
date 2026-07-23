@@ -16,6 +16,8 @@ variants:
 
 ## Documents to bring
 
+JPN publishes one list for this service, so citizens and non-citizens bring the same papers. Only the fee differs.
+
 - Your original identity card, that is your MyKad or MyPR
 - One supporting document for the new address, original or certified copy. Accepted documents are an electricity bill, water bill, sewerage bill, utility bill, quit rent, assessment tax, income tax assessment form, house sale and purchase agreement, house tenancy agreement, rent receipt, or a supporting letter from a Penghulu, Ketua Kampung, Tuai Rumah, state assemblyman, member of parliament, employer or the Malaysian Armed Forces
 - A mother, father or guardian attending with you, if the applicant is under 18

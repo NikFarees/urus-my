@@ -1,18 +1,21 @@
 /**
- * Splitting a procedure body into its H2 sections, and pulling the bullets out
- * of the `Dokumen kena bawa` section so they can be rendered as a checklist
- * rather than a plain list.
+ * Splitting a procedure body into its H2 sections, so the page can render them
+ * one at a time and slot the per-variant checklist in between two of them.
  *
  * This is plain string handling with no Astro or Markdown-renderer imports, so
  * `node:test` can exercise it directly (same reason `src/lib/schema.ts` avoids
  * `astro:content`).
  */
 
-/** The H2 whose bullets become the tickable checklist. */
+/**
+ * Heading text for the checklist section. The page renders this heading itself
+ * from each variant's `documents`, so it must not appear in a body: the content
+ * validator rejects a body that carries it.
+ */
 export const DOCUMENTS_HEADING_MS = 'Dokumen kena bawa';
 
-/** The H2 whose bullets become the tickable checklist, in the English collection. */
-export const DOCUMENTS_HEADING_EN = 'Documents to bring';
+/** The H2 the checklist is slotted in after, so eligibility still reads first. */
+export const ELIGIBILITY_HEADING_MS = 'Siapa layak';
 
 export interface ProcedureSection {
   /** Heading text without the leading `## `, or `null` for content before the first H2. */
@@ -25,7 +28,6 @@ export interface ProcedureSection {
 
 const H2_RE = /^##\s+(.+?)\s*$/;
 const FENCE_RE = /^\s*(```|~~~)/;
-const BULLET_RE = /^[-*]\s+(.*)$/;
 
 /**
  * Lowercase, strip anything that is not a letter, digit or space, then join
@@ -88,42 +90,10 @@ export function findSection(
 }
 
 /**
- * Pull the top-level bullets out of a section as plain text, one string per
- * item. A line indented under a bullet is folded into that bullet, so an item
- * wrapped across two lines stays one checklist entry. Scanning stops at the
- * first block that is neither blank nor part of the list, so a paragraph after
- * the list cannot pull unrelated bullets in.
+ * Index of the section the checklist is rendered after, or `-1` if that heading
+ * is absent. The content validator requires it, so `-1` only happens for a body
+ * that would already have failed the build.
  */
-export function extractListItems(markdown: string): string[] {
-  const items: string[] = [];
-  let current: string | null = null;
-
-  for (const raw of markdown.split('\n')) {
-    const line = raw.trimEnd();
-
-    const bullet = BULLET_RE.exec(line);
-    if (bullet) {
-      if (current !== null) items.push(current);
-      current = (bullet[1] ?? '').trim();
-      continue;
-    }
-
-    if (line.trim() === '') continue;
-
-    if (current !== null && /^\s+\S/.test(line)) {
-      current = `${current} ${line.trim()}`;
-      continue;
-    }
-
-    // A non-blank, non-list, non-continuation line: the list is over if one had
-    // started, and is still ahead of us if one had not.
-    if (current !== null) {
-      items.push(current);
-      current = null;
-      break;
-    }
-  }
-
-  if (current !== null) items.push(current);
-  return items;
+export function eligibilityIndex(sections: ProcedureSection[]): number {
+  return sections.findIndex((section) => section.heading === ELIGIBILITY_HEADING_MS);
 }

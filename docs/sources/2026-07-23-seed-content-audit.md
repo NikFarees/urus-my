@@ -13,6 +13,46 @@ whatever was actually read on the date of the re-check. If a new contradiction
 or a new gap turns up during a re-check, add it rather than leaving the file
 to describe only the original 2026-07-23 pass.
 
+## Where the document checklists live
+
+Each variant now carries its own `documents` list in the frontmatter of the
+Malay file, and the page renders one checklist per variant. There is no
+`## Dokumen kena bawa` section in a Malay body any more, and the content
+validator fails the build if one reappears.
+
+That matters for re-verification: a document row in the tables below is a claim
+about one named variant, not about the procedure as a whole. When you re-check
+a source, check that the item is still required *for that channel and that age
+bracket*, and move it rather than deleting it if the source has moved it.
+
+The English files still carry a `## Documents to bring` body section, now split
+into per-variant subheadings. English is a translation overlay with no page of
+its own yet, so its variant frontmatter still holds only `id` and `label_en`.
+
+## Revision, 2026-07-23, second pass
+
+The same day's second pass changed the `renew-pasport` variant set. Two
+problems were fixed and both were verified against live government pages before
+anything was written:
+
+1. **No counter fee existed for a 60 and over applicant.** The only RM100 on
+   the page was the MyOnline Passport rate. IMI's own fee table publishes a
+   separate senior citizen row. A new `warga-emas` variant carries it, and the
+   old adult variant's label now names its age bracket instead of saying
+   "dewasa".
+2. **The old `luar-negara` variant merged two channels.** Its `duration` held
+   both the counter answer and the online answer, while `can_do_online` was
+   true and `official_url` pointed at the counter page. It is now two variants,
+   `singapura-kaunter` and `singapura-online`, each with one fee, one duration,
+   one channel and a matching URL. The variant no longer claims to stand for
+   overseas missions in general, which it never had the sourcing to do: every
+   figure in it came from Singapore. The New York figures stay under
+   `Jebakan biasa`, where they are labelled as New York's.
+
+Variant ids for `renew-pasport` after this pass: `kaunter-malaysia`,
+`warga-emas`, `online-malaysia`, `kanak-kanak`, `singapura-kaunter`,
+`singapura-online`.
+
 ## Sourcing note for `tukar-alamat-mykad`
 
 `www.jpn.gov.my` could not be reached from the network this audit was done
@@ -42,12 +82,18 @@ Agency: Jabatan Imigresen Malaysia. Category: identiti.
 
 | Claim as written | Source |
 | --- | --- |
-| Variant `kaunter-malaysia` fee RM200 for 5 years or RM350 for 10 years, ages 18 to 59 | IMI PMA, "Kadar Bayaran" table row 1: "Pemohon yang berumur 18 tahun dan ke atas hingga 59 tahun \| RM200 \| RM350" |
+| Variant `kaunter-malaysia` fee RM200 for 5 years or RM350 for 10 years | IMI PMA, "Kadar Bayaran" table row 1: "Pemohon yang berumur 18 tahun dan ke atas hingga 59 tahun \| RM200 \| RM350". The bracket is now in the variant label rather than in the fee string |
 | Variant `kaunter-malaysia` duration 1 hour after payment | IMI charter, Bahagian Pasport dan Dokumen Perjalanan: "Pasport Malaysia Antarabangsa (PMA) \| 1 jam (selepas bayaran)" |
+| Variant `warga-emas` fee RM100 for 5 years or RM175 for 10 years | IMI PMA fee table row 4: "Pemohon yang berumur 60 tahun dan ke atas \| RM100 \| RM175". Re-fetched live on 2026-07-23 and cross-read against the English page, IMI PMA EN row 4: "Applicants aged 60 years old and above \| RM200 is not used here; the row reads RM100 and RM175" |
+| Variant `warga-emas` duration 1 hour after payment | Same IMI charter row as `kaunter-malaysia`. The charter gives one PMA counter figure and does not split it by age |
 | Variant `online-malaysia` fee RM200 for ages 13 to 59, RM100 for 60 and above | MOP T&C clause 5: "a. Pemohon yang berumur 13 hingga 59 tahun - RM 200 b. Pemohon yang berumur 60 tahun dan ke atas - RM 100" |
 | Variant `online-malaysia` duration 1 working day | IMI charter: "Permohonan Pembaharuan Pasport Malaysia secara dalam talian \| 1 hari bekerja" |
-| Variant `luar-negara` fee RM200 for 13 to 59, RM100 for under 13 and 60 and above, cash in SGD | SG procedure PDF section 6: "Adult (Above 13-59 years old) RM 200.00\*, Children (Below 13 years old) RM 100.00\*, Senior Citizen (Above 60 years old) RM 100.00\*", with "\*Passport fees are payable in Singapore Dollars (SGD), in cash, subject to prevailing exchange rates" |
-| Variant `luar-negara` duration, counter collection next working day; MyOnline Passport from Singapore 4 weeks | SG procedure PDF section 4: "COUNTER SUBMISSION (WALK-IN) The next working day Monday to Friday at 2.30 p.m. - 4.00 p.m." and "MyOnline Passport application processing time will take 4 weeks" |
+| Variant `singapura-kaunter` fee RM200 for 13 to 59, RM100 for under 13 and 60 and above, cash in SGD, free for a registered OKU card holder | SG procedure PDF section 6: "Adult (Above 13-59 years old) RM 200.00\*, Children (Below 13 years old) RM 100.00\*, Senior Citizen (Above 60 years old) RM 100.00\*, Registered OKU ... FREE", with "\*Passport fees are payable in Singapore Dollars (SGD), in cash, subject to prevailing exchange rates". The SGD60 to SGD65 band comes from the SG checklist PDF "Cash payment (\*Rate depending on the monthly currency exchange set by AGC) \*SGD 60~65" |
+| Variant `singapura-kaunter` duration, collect the next working day, Monday to Friday, 2.30pm to 4.00pm | SG procedure PDF section 4: "COUNTER SUBMISSION (WALK-IN) The next working day Monday to Friday at 2.30 p.m. - 4.00 p.m." |
+| Variant `singapura-kaunter` `can_do_online: false` | SG procedure PDF section 3, which lists counter submission as a separate method requiring an STO appointment date |
+| Variant `singapura-online` fee RM200 for 13 to 59, RM100 for 60 and above, paid online, no second payment on collection day | MOP T&C clause 5 for the rates, and SG procedure PDF section 6 note: "Payment made online, will not be charged twice for passport fee during submission day" |
+| Variant `singapura-online` duration 4 weeks, then the collection appointment arrives by email | SG procedure PDF section 3: "MyOnline Passport application processing time will take four (4) weeks", and section 4: "As and when the passport is ready for collection, appointment date will be sent via email to applicant from our email: singapore.imi@mhc.org.sg" |
+| Variant `singapura-online` `official_url` is the MyOnline Passport portal | SG procedure PDF section 3, ONLINE SUBMISSION: "Login to MyOnline Passport system link: https://imigresen-online.imi.gov.my/eservices/main" |
 | Variant `kanak-kanak` fee RM100 under 12, RM200 under 18, both 5 year | IMI PMA fee table rows 2 and 3: "Pemohon yang berumur di bawah 18 tahun \| RM200 \| Tidak layak" and "Pemohon yang berumur di bawah 12 tahun \| RM100 \| Tidak layak" |
 | Eligibility, Malaysian citizens, apply at any Immigration office in Malaysia or a Malaysian mission abroad | IMI PMA: "KELAYAKAN Warganegara Malaysia" and "TEMPAT MEMOHON Semua Pejabat Imigresen di Malaysia dan di Pejabat Perwakilan Malaysia luar negara" |
 | Online applicant must be 13 or above | MOP T&C clause 1: "Pemohon hendaklah berumur 13 tahun dan ke atas" |
@@ -55,17 +101,34 @@ Agency: Jabatan Imigresen Malaysia. Category: identiti.
 | OKU, children 13 and under, undergraduate students going abroad, haj pilgrims cannot apply online | MOP T&C clause 6 (a) to (d) |
 | Malaysians abroad without legal status or a long term visa or pass cannot renew online | MOP T&C clause 11 |
 | Singapore online renewal only for 13 and above, passport expiring in under 12 months or already expired | SG procedure PDF section 3, ONLINE SUBMISSION eligibility (a), (b), (c) |
-| Singapore counter route for passports with more than 12 months validity, children under 13, registered OKU | SG procedure PDF section 3, COUNTER SUBMISSION eligibility (a), (b), (c) |
-| Document, MyKad or KPPK 09 | IMI PMA Kategori A: "a) MyKad/ Dokumen Pengenalan Sementara (KPPK 09)" |
-| Document, previous passport | IMI PMA Kategori A: "b) Kemukakan pasport terdahulu (Pembaharuan)" |
-| Document, applicant birth certificate for under 18 | IMI PMA Kategori B: "b) Sijil Kelahiran pemohon" |
-| Document, MyKad of parent or legal guardian for under 18, parent must attend | IMI PMA Kategori B: "d) MyKad ibu/ bapa/ penjaga yang sah (ibu atau bapa hendaklah hadir sama)" |
-| Document, home country passport of non-citizen parent or guardian | IMI PMA Kategori B: "e) Pasport negara asal bagi ibu/ bapa/ penjaga yang sah (bukan Warganegara Malaysia)" |
-| Document, printed MyOnline Passport receipt for collection | MOP guide PDF page 5: "PEMOHON MESTI HADIR BERSAMA KAD PENGENALAN ASAL/ SURAT BERANAK ASAL, PASPORT ASAL, DAN RESIT BAYARAN"; MOP T&C clause 7 |
-| Document, printed STO appointment slip or appointment email, Singapore | SG procedure PDF section 5: "Printed Email Appointment or Online STO Appointment Slip" |
-| Document, one photocopy of MyKad, Singapore counter | SG procedure PDF section 5: "ORIGINAL + 1 PHOTOCOPY DOCUMENTS BELOW: Malaysia MyKad" |
-| Document, Singapore IC, Pass, Work Pass or IPA letter from ICA or MOM, original plus one copy | SG procedure PDF section 5: "IC/Pass/Work Pass/In-Principle Approval Letter (IPA) issued by ICA or MOM Singapore" |
-| Document, child birth certificate copy and copy of both parents MyKad or passport, Singapore | SG procedure PDF section 5, Child row: "Child's Malaysia or Foreign Birth Certificate", "Both parent's MyKad or Passport for Non-Malaysia citizen parent" |
+| Singapore counter route for passports with more than 12 months validity, children under 13, registered OKU, trouble applying online, a PERMOHONAN DALAM PROSES or TANGGUH / SIASATAN or REKOD CAP JARI BERMASALAH notice, no appointment after 8 weeks, or a passport out of pages | SG procedure PDF section 3, COUNTER SUBMISSION eligibility (a) to (g) |
+
+### Per-variant document assignment
+
+Every row below states which variant's `documents` list the item sits in, and
+the source that puts it there. An item that appears in more than one variant is
+listed once with all of its variants named.
+
+| Item | Variants it is on | Source |
+| --- | --- | --- |
+| MyKad, or the KPPK 09 temporary document | `kaunter-malaysia`, `warga-emas` | IMI PMA Kategori A (18 and above): "a) MyKad/ Dokumen Pengenalan Sementara (KPPK 09)". For `warga-emas`, IMI PMA Kategori D, "Pemohon Berumur 60 Tahun & Ke Atas (Warga Emas)": "a) MyKad/ Dokumen Pengenalan Sementara (KPPK 09)" |
+| Previous Malaysian passport | `kaunter-malaysia`, `warga-emas`, `kanak-kanak` | IMI PMA Kategori A "b) Kemukakan pasport terdahulu (Pembaharuan)", Kategori D warga emas "b) Kemukakan pasport terdahulu (Pembaharuan)", Kategori B "c) Kemukakan pasport terdahulu (Pembaharuan)" |
+| Child MyKad, or KPPK 09 | `kanak-kanak` | IMI PMA Kategori B (below 18), Lahir Dalam Negara: "a) MyKad/ Dokumen Pengenalan Sementara (KPPK 09)" |
+| Applicant birth certificate | `kanak-kanak`, and as an under-18 line on `online-malaysia` | IMI PMA Kategori B: "b) Sijil Kelahiran pemohon". For `online-malaysia`, MOP T&C collection clause for under 18: "MyKad Pemohon, Sijil Lahir Pemohon, Pasport Semasa Pemohon, MyKad Ibu/Bapa/Penjaga yang sah yang hadir bersama dan cetakan resit bayaran" |
+| MyKad of parent or legal guardian, parent must attend | `kanak-kanak`, and as an under-18 line on `online-malaysia` | IMI PMA Kategori B: "d) MyKad ibu/ bapa/ penjaga yang sah (ibu atau bapa hendaklah hadir sama)". For `online-malaysia`, the same MOP T&C collection clause plus "Ibu/Bapa/Penjaga yang sah hendaklah hadir semasa pungutan pasport" |
+| Home country passport of a non-citizen parent or guardian | `kanak-kanak` | IMI PMA Kategori B: "e) Pasport negara asal bagi ibu/ bapa/ penjaga yang sah (bukan Warganegara Malaysia)" |
+| Original MyKad, or original birth certificate if the applicant has none | `online-malaysia` | MOP guide PDF page 5: "PEMOHON MESTI HADIR BERSAMA KAD PENGENALAN ASAL/ SURAT BERANAK ASAL, PASPORT ASAL, DAN RESIT BAYARAN"; MOP T&C collection clause for 18 and above: "MyKad, Pasport Semasa dan cetakan resit bayaran" |
+| Current Malaysian passport, original | `online-malaysia`, `singapura-kaunter`, `singapura-online` | MOP T&C collection clause and MOP guide PDF page 5 for `online-malaysia`. SG procedure PDF section 5 for both Singapore variants: "Original Malaysia Current Passport" |
+| Printed MyOnline Passport payment receipt | `online-malaysia` | MOP T&C clause 7 and MOP guide PDF page 5 |
+| Printed MyOnline Passport Resit Rasmi | `singapura-online` | SG procedure PDF section 5: "Printed MyOnline Passport Resit Rasmi (applicable for Online Submission applicant only)". The parenthetical is why this item is not on `singapura-kaunter` |
+| Printed STO appointment slip or appointment email | `singapura-kaunter`, `singapura-online` | SG procedure PDF section 5: "Printed Email Appointment or Online STO Appointment Slip". On `singapura-online` it is worded as the collection appointment email, per section 4: "appointment date will be sent via email to applicant from our email: singapore.imi@mhc.org.sg" |
+| Original MyKad plus one photocopy | `singapura-kaunter`, `singapura-online` | SG procedure PDF section 5: "ORIGINAL + 1 PHOTOCOPY DOCUMENTS BELOW: Malaysia MyKad" |
+| Singapore IC, Pass, Work Pass or IPA letter from ICA or MOM, original plus one copy | `singapura-kaunter`, `singapura-online` | SG procedure PDF section 5: "IC/Pass/Work Pass/In-Principle Approval Letter (IPA) issued by ICA or MOM Singapore". Corroborated by SG checklist PDF row "Original PR Card / Long term-pass Card" |
+| Child original birth certificate plus one copy, under 18 | `singapura-kaunter` | SG checklist PDF row "Original MY birth/Citizen Certificate", which reads "Yes + 1 copy" in the 13 TO 18 and BELOW 13 columns and "No" in both adult columns |
+| Parents MyKad or passport plus one copy, under 18, one parent attends and both attend for a child under 13 | `singapura-kaunter` | SG checklist PDF row "Father / Mother Attend (Original passport, MyKad, SG Pass / PR card)": "Yes + 1 copy (one parent)" for 13 TO 18, "Yes + 1 copy (both parents)" for BELOW 13, "No" for both adult columns |
+| Court letter of child custody plus one copy, if a guardian attends | `singapura-kaunter` | SG checklist PDF row "Orphan / Adopted Child / Divorced Parent: Legal Guardian to be Present (with court letter of child custody)": "Yes + 1 copy (1 guardian)" in the under-18 columns |
+| Malaysian marriage certificate plus one copy, to add a married name | `singapura-kaunter` | SG checklist PDF row "Malaysian Marriage Certificate": "Yes + 1 copy (lady: if add married name)" in the adult columns |
+| OKU card, for the fee waiver | `singapura-kaunter` | SG procedure PDF section 6: "Registered OKU (People with disabilities (OKU) who are registered with the Social Welfare Department must submit their KAD OKU as proof) FREE" |
 | Step, photo taken at counter with Facial Live Capture, no hat, no glasses, no contact lenses, forehead uncovered | IMI PMA "Spesifikasi Gambar": "Gambar akan diambil di bahagian pasport menggunakan alat Facial Live Capture", "Tidak memakai topi / rambut tidak melindungi wajah dan tidak menutupi dahi", "Pemakaian lensa mata dan cermin mata tidak dibenarkan semasa mengambil gambar" |
 | Step, online payment by debit card, credit card or FPX | MOP T&C: "Bayaran hendaklah dilakukan secara dalam talian menggunakan Kad Debit / Kad Kredit / Perbankan Internet (FPX)" |
 | Step, decision email from noreplyto@imi.gov.my, check SPAM and JUNK, status under Pertanyaan Status Permohonan | MOP guide PDF page 4 |
@@ -89,15 +152,18 @@ Source URLs cited above: IMI PMA (`https://www.imi.gov.my/index.php/perkhidmatan
 
 ### Government-source contradictions, and how each was modelled
 
-1. **Documents required, domestic page against overseas mission checklists.** IMI PMA lists two items for an adult renewal, MyKad and the previous passport. The Singapore procedure PDF asks for the original passport, MyKad plus one photocopy, and the Singapore pass or PR card plus one photocopy. The New York page asks for the original current passport, MyKad plus one copy front and back, proof of legal status in the US plus one copy, and a consulate specific registration form. Modelled as three separate variants, `kaunter-malaysia`, `luar-negara` and `online-malaysia`, each with its own `official_url`, plus a pitfall telling the reader to follow the mission's own procedure rather than the domestic page.
-2. **Fees, RM against foreign currency.** IMI PMA states RM only. Singapore states RM rates payable in SGD cash at the prevailing rate, and its own checklist PDF quotes "SGD 60~65" and "SGD 30~35" with the note that the rate depends on the monthly exchange set by AGC. New York states flat USD70 and USD35. Not resolved by picking a winner: the `luar-negara` variant carries the Singapore rate and notes that other missions set their own, and the New York rate is stated separately under `Jebakan biasa`.
-3. **Age brackets.** IMI PMA calls the adult bracket "18 tahun dan ke atas hingga 59 tahun" and treats under 18 as a separate rate. The MyOnline Passport terms and the Singapore and New York pages all use "13 to 59" for the adult rate. Each variant's fee keeps the bracket its own source uses, rather than harmonising them into one figure.
-4. **Passport validity offered.** IMI PMA offers both 5 year and 10 year. The Singapore procedure PDF only mentions a 5 year passport. The MyOnline Passport terms list only the two rates that correspond to a 5 year passport. Both options appear only on the `kaunter-malaysia` variant, and `Jebakan biasa` notes that the online terms do not mention a 10 year option.
+1. **Documents required, domestic page against overseas mission checklists.** IMI PMA lists two items for an adult renewal, MyKad and the previous passport. The Singapore procedure PDF asks for the original passport, MyKad plus one photocopy, and the Singapore pass or PR card plus one photocopy. The New York page asks for the original current passport, MyKad plus one copy front and back, proof of legal status in the US plus one copy, and a consulate specific registration form. Modelled as separate variants with separate `documents` lists and separate `official_url` values, plus a pitfall telling the reader to follow the mission's own procedure rather than the domestic page. New York has no variant, because nothing on that page was verified deeply enough to build a checklist from.
+2. **Fees, RM against foreign currency.** IMI PMA states RM only. Singapore states RM rates payable in SGD cash at the prevailing rate, and its own checklist PDF quotes "SGD 60~65" and "SGD 30~35" with the note that the rate depends on the monthly exchange set by AGC. New York states flat USD70 and USD35. Not resolved by picking a winner: `singapura-kaunter` carries the Singapore rate with the SGD band, and the New York rate is stated separately under `Jebakan biasa`.
+3. **Age brackets.** IMI PMA calls the adult bracket "18 tahun dan ke atas hingga 59 tahun" and treats under 18 and 60 and above as separate rates. The MyOnline Passport terms and the Singapore and New York pages all use "13 to 59" for the adult rate. Each variant's fee keeps the bracket its own source uses, rather than harmonising them into one figure. The IMI counter brackets are now split across `kaunter-malaysia` and `warga-emas` so a reader lands on one number.
+4. **Passport validity offered.** IMI PMA offers both 5 year and 10 year, including for 60 and above. The Singapore procedure PDF only mentions a 5 year passport. The MyOnline Passport terms list only the two rates that correspond to a 5 year passport. Both options appear only on the two IMI counter variants, and `Jebakan biasa` notes that the online terms do not mention a 10 year option.
+5. **Whether an adult in Singapore needs a MyKad photocopy.** The SG procedure PDF section 5 puts MyKad under "ORIGINAL + 1 PHOTOCOPY DOCUMENTS BELOW" for the adult row. The SG checklist PDF row "Original MyKad" reads plain "Yes" in the 60 AND ABOVE and 18 AND ABOVE columns, and only reads "Yes + 1 copy" from 13 TO 18. Both are High Commission documents and they disagree. Modelled by writing the more demanding of the two, "MyKad asal dan satu salinan", on both Singapore variants: an extra photocopy costs nothing, a missing one costs the appointment.
 
 ### Values that could not be sourced, and were omitted
 
-- Processing time for an overseas counter renewal other than Singapore. New York publishes a five working day figure for lost passports only, not for a normal renewal, so no figure was written for other missions.
+- Processing time for an overseas counter renewal other than Singapore. New York publishes a five working day figure for lost passports only, not for a normal renewal, so no figure was written for other missions. This is also why there is no generic "mission abroad" variant: a variant has to answer the fee, the wait and the checklist for a named channel, and no source does that for missions in general.
 - A single Malaysia-wide overseas fee. No government source states one.
+- A first-time application in Singapore. The SG checklist PDF has a FIRST TIME column, but this procedure is scoped to renewals, so nothing from that column was written.
+- Whether the IMI counter route requires anything beyond MyKad and the previous passport for a senior citizen. Kategori D lists exactly two items, the same two as Kategori A. Written as the source has it rather than padded from the adult category.
 - Whether a 10 year passport can be obtained through MyOnline Passport. The terms list only the 5 year rates and say nothing either way, so the file reports what the source lists and does not assert an answer.
 - The "19 years old" figure that appears once in the Singapore procedure PDF's document table, where section 7 and the checklist PDF both use 18. The content avoids the "19" figure and uses the under-18/18-and-above split both sources agree on.
 
@@ -119,8 +185,9 @@ Agency: Jabatan Pendaftaran Negara. Category: identiti.
 | Eligibility, Regulation 15 of the National Registration Regulations 1990, residence of 90 days or more | JPN address change (archive capture): "Berdasarkan Peraturan 15, Peraturan-peraturan Pendaftaran Negara 1990 setiap orang yang memiliki kad pengenalan dan bertukar tempat kediaman ke suatu tempat yang seseorang itu akan tinggal selama tempoh 90 hari atau lebih hendaklah membuat gantian penukaran alamat pada kad pengenalan". Also on the MyGOV page (fetched live) |
 | Address must be a permanent residence in Malaysia; workplace, office, organisation or P.O. Box not allowed | JPN address change (archive capture): "Alamat mestilah menggunakan alamat tinggal tetap di dalam Malaysia. Alamat tempat bekerja atau pejabat atau organisasi atau alamat peti surat (P.O. Box) tidak dibenarkan" |
 | Under 18 must attend with a parent or guardian | JPN address change (archive capture): "Bagi pemohon yang berumur bawah 18 tahun perlu hadir bersama ibu, bapa atau penjaga" |
-| Document, original identity card, MyKad or MyPR | JPN address change (archive capture): "Dokumen Pemohon (Asal) Kad Pengenalan"; JPN replacement at 18 (archive capture): "Kad Pengenalan (MyKad atau MyPR)" |
-| Document, one address supporting document, original or certified copy, and the full accepted list | JPN address change (archive capture): "Bil elektrik /bil air / bil pembentungan / bil utiliti / cukai pintu / cukai taksiran / borang taksiran cukai pendapatan/ perjanjian jual beli rumah/ perjanjian atau resit sewa rumah / dokumen sokongan dari Penghulu/ Ketua Kampung/ Tuai Rumah / ADUN / Ahli Parlimen / Majikan/ Angkatan Tentera Malaysia (ATM) atau lain-lain dokumen seumpamanya. ( ASAL ATAU SALINAN YANG DISAHKAN )" |
+| Document, original identity card, MyKad or MyPR, on both variants | JPN address change (archive capture): "Dokumen Pemohon (Asal) Kad Pengenalan"; JPN replacement at 18 (archive capture): "Kad Pengenalan (MyKad atau MyPR)" |
+| Document, one address supporting document, original or certified copy, and the full accepted list, on both variants | JPN address change (archive capture): "Bil elektrik /bil air / bil pembentungan / bil utiliti / cukai pintu / cukai taksiran / borang taksiran cukai pendapatan/ perjanjian jual beli rumah/ perjanjian atau resit sewa rumah / dokumen sokongan dari Penghulu/ Ketua Kampung/ Tuai Rumah / ADUN / Ahli Parlimen / Majikan/ Angkatan Tentera Malaysia (ATM) atau lain-lain dokumen seumpamanya. ( ASAL ATAU SALINAN YANG DISAHKAN )" |
+| Document, parent or guardian attends for an applicant under 18, on both variants | JPN address change (archive capture): "Bagi pemohon yang berumur bawah 18 tahun perlu hadir bersama ibu, bapa atau penjaga" |
 | Step, book an appointment at mytemujanji.jpn.gov.my | JPN IC FAQ (archive capture): "Permohonan temujanji boleh dibuat dengan melayari pautan: https://mytemujanji.jpn.gov.my/" |
 | Step and pitfall, JPN accepts cash, credit card, debit card and MEPS | JPN IC FAQ (archive capture): "Ya, JPN turut menerima pembayaran secara elektronik iaitu melalui Kad Kredit, Kad Debit dan MEPS" |
 | Pitfall, the chip address cannot be changed on its own, only a replacement card is allowed | JPN IC FAQ (archive capture): "Penukaran alamat pada cip kad pengenalan adalah tidak dibenarkan. Hanya permohonan penukaran alamat yang melibatkan pengeluaran kad pengenalan gantian sahaja dibenarkan" |
@@ -128,6 +195,12 @@ Agency: Jabatan Pendaftaran Negara. Category: identiti.
 | Pitfall, the published timings apply only to citizen applications with no complications | JPN IC FAQ (archive capture), closing sentence of the MyKad timing answer |
 
 Source URLs: JPN address change, `https://www.jpn.gov.my/my/perkhidmatan/kad-pengenalan/mykad-tukar-alamat`, read from the archive capture at `https://web.archive.org/web/20260417034351/https://www.jpn.gov.my/my/perkhidmatan/kad-pengenalan/mykad-tukar-alamat` (17 April 2026). JPN replacement at 18, `https://www.jpn.gov.my/my/perkhidmatan/kad-pengenalan/mykad-ganti`, read from `https://web.archive.org/web/20260417024136/https://www.jpn.gov.my/my/perkhidmatan/kad-pengenalan/mykad-ganti` (17 April 2026). JPN IC FAQ, `https://www.jpn.gov.my/my/soalan-lazim/soalan-lazim-kad-pengenalan`, read from `https://web.archive.org/web/20260623064916/https://www.jpn.gov.my/my/soalan-lazim/soalan-lazim-kad-pengenalan` (23 June 2026). MyGOV, `https://www.malaysia.gov.my/my/categories/pengenalan-diri/daftar-kad-pengenalan/penukaran-alamat-mykad`, fetched live.
+
+Both variants carry the same three-item checklist. JPN publishes one document
+list for this service and splits only the fee by citizenship, so the list was
+not split either. That is a deliberate duplication, not an oversight: if a
+future JPN page adds a non-citizen document, only the `bukan-warganegara` list
+should change.
 
 ### Government-source contradictions, and how each was modelled
 
@@ -157,10 +230,13 @@ Agencies: JPJ, PDRM and local councils. Category: kenderaan.
 | MyBayar eligibility, Malaysian citizens and Permanent Residents aged 18 and above, and must already have a record in the system | MyBayar FAQ A1 and A2 |
 | MyBayar cannot check or pay for another person | MyBayar FAQ A11: "Can MyBayar users make checks/payments on behalf of other individuals? No." |
 | DBKL compound can be checked by vehicle number or IC number | DBKL FAQ Q11: "Bolehkah notis kompaun disemak berdasarkan nombor kereta atau nombor kad pengenalan? Boleh." |
-| Document, JPJ P22 summons and PG2 report where a PG1 notice exists | JPJ pay: "Bagi saman yang ada Notis PG1, Laporan PG2 hendaklah disertakan bersama saman (JPJ P22) dan jumlah bayaran" |
-| Document, IC and summons letter for court, authorisation letter for a company | DBKL FAQ Q18: "i. Kad pengenalan ii. Surat saman yang telah diterima iii. Jika sebuah syarikat/firma ... sila kemukakan surat memberi kuasa" |
-| Document, copy of payment receipt to cancel a reminder | DBKL FAQ Q12 |
-| Payment instrument, Mastercard or Visa debit, credit or prepaid card, or FPX | MyBayar FAQ C1 and D4 |
+| Document, JPJ P22 summons and PG2 report where a PG1 notice exists, on `jpj` only | JPJ pay: "Bagi saman yang ada Notis PG1, Laporan PG2 hendaklah disertakan bersama saman (JPJ P22) dan jumlah bayaran". Nothing on the PDRM or DBKL sources mentions either form |
+| Document, IC and summons letter for court, and an authorisation letter for a company, on `pbt` only | DBKL FAQ Q18: "i. Kad pengenalan ii. Surat saman yang telah diterima iii. Jika sebuah syarikat/firma ... sila kemukakan surat memberi kuasa". This is DBKL's own Magistrate Court instruction. JPJ's page says a non-compoundable summons is settled at the court named in the notice but lists no documents for it, so the item was not copied onto `jpj` |
+| Document, copy of payment receipt to cancel a reminder, on `pbt` only | DBKL FAQ Q12 |
+| Document, vehicle sale papers or JPJ owner confirmation when the vehicle was sold before the offence date, on `pbt` only | DBKL FAQ Q14 |
+| Document, identity card number or vehicle registration number for the check, on all three variants | DBKL FAQ Q11: "Bolehkah notis kompaun disemak berdasarkan nombor kereta atau nombor kad pengenalan? Boleh." for `pbt`. For `jpj` and `pdrm` no source states the search key explicitly, so it stays on every variant it could apply to rather than being dropped |
+| Document, the summons or compound notice number, on all three variants | Implied by every channel's own check flow. No source states it as a listed requirement, so it is kept everywhere rather than assigned |
+| Payment instrument, Mastercard or Visa debit, credit or prepaid card, or FPX, on all three variants | MyBayar FAQ C1 and D4, which is a PDRM source. JPJ names MyJPJ, the JPJ portal and MyEG as payment channels without naming instruments, and DBKL names Pay@KL and its counters without naming instruments. Kept on all three rather than scoped to `pdrm`, since arriving without a usable card is the failure this line exists to prevent |
 | Step, MyJPJ checks summons status, MyDigital ID login, Guest Mode | MyJPJ page: "Semakan Saman - Semak status saman JPJ dengan cepat dan mudah", "Log Masuk Menggunakan MYDIGITAL ID", "Mod Tetamu" |
 | Step, compoundable summonses payable within the period on the summons; non-compoundable settled in court | JPJ pay: "Saman yang boleh dikompaun boleh dibayar dalam tempoh yang ditetapkan dalam saman tersebut ... Saman yang tidak boleh dikompaun hendaklah diselesaikan di Mahkamah yang ditetapkan dalam notis saman" |
 | Step, notice driven summonses need the original notice settled first | JPJ pay: "Bagi saman atas sebab ketidak patuhan kepada notis (Notis Temusiasat 114, Notis Mengemukakan Maklumat Pemandu 115, Notis Arah Periksa 61(1)), Notis asal hendaklah diselesaikan dahulu sebelum bayaran boleh dibuat" |
@@ -189,3 +265,4 @@ MyEG is named as a payment channel only because JPJ's own page names it. It was 
 - A JPJ processing time for online payment. The JPJ charter only gives 10 minutes for a counter compound payment, which is scoped to the counter in the file. No online figure was invented.
 - Generic local council behaviour beyond DBKL. Only DBKL was verified, so the variant is labelled as the DBKL example rather than presented as covering every council.
 - A DBKL appeal decision time. The DBKL client charter page carries no compound or appeal timing, so none was written.
+- Which card types JPJ and DBKL accept. Only PDRM publishes an instrument list. The generic card and FPX line therefore sits on all three variants as a "bring something that can pay" note, and is flagged here as the one item on this procedure whose variant assignment is not source-determined.
