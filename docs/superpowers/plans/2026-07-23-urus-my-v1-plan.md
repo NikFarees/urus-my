@@ -54,7 +54,7 @@ tests/
 
 Initialise the Astro project and define the content model. No pages beyond a placeholder yet.
 
-Set up Astro 5 with TypeScript strict, `output: 'static'`, and the site URL `https://urus.my`. Add `astro:content` collections named `procedures` and `proceduresEn`.
+Set up Astro 7 with TypeScript strict, `output: 'static'`, and the site URL `https://urus.my`. Add `astro:content` collections named `procedures` and `proceduresEn`.
 
 The `procedures` schema requires: `id` (string, kebab case), `title_ms`, `title_en`, `agency`, `agency_short`, `category` (enum: `identiti`, `kenderaan`, `cukai`, `perniagaan`, `keluarga`, `kewangan`), `last_verified` (date, coerced), `verified_by` (string), and `variants` (array, minimum one). Each variant requires `id`, `label_ms`, `label_en`, `fee`, `duration`, `can_do_online` (boolean), and `official_url` (URL).
 
