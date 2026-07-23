@@ -1,13 +1,26 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ReferenceList from '../../components/ReferenceList.astro';
 import {
   DOCUMENTS_HEADING_MS,
+  REFERENCES_HEADING_MS,
   eligibilityIndex,
+  parseReferences,
   splitSections,
   slugify,
   type ProcedureSection,
+  type Reference,
 } from '../../lib/procedure-body';
+import {
+  FRESHNESS_TEXT,
+  formatVerifiedDate,
+  freshnessOf,
+  procedureFilePath,
+  reportIssueUrl,
+  toIsoDate,
+  type Lang,
+} from '../../lib/freshness';
 import { renderMarkdown } from '../../lib/render-markdown';
 
 export async function getStaticPaths() {
@@ -28,11 +41,22 @@ const first = variants[0]!;
 
 const sections = splitSections(entry.body ?? '');
 
-/** Section markdown pre-rendered to HTML. The checklist is not one of these: it comes from the variant. */
-type RenderedSection = ProcedureSection & { html: string };
+/**
+ * Section markdown pre-rendered to HTML. The checklist is not one of these: it
+ * comes from the variant. `references` is non-null only for the official
+ * references section, and only when every one of its lines is a bare link, so
+ * a section that grows a note falls back to its rendered Markdown rather than
+ * losing the note.
+ */
+type RenderedSection = ProcedureSection & { html: string; references: Reference[] | null };
 
 const renderedSections: RenderedSection[] = await Promise.all(
-  sections.map(async (section) => ({ ...section, html: await renderMarkdown(section.markdown) })),
+  sections.map(async (section) => ({
+    ...section,
+    html: await renderMarkdown(section.markdown),
+    references:
+      section.heading === REFERENCES_HEADING_MS ? parseReferences(section.markdown) : null,
+  })),
 );
 
 /**
@@ -63,6 +87,33 @@ function hostnameOf(url: string): string {
 
 const BADGE_ONLINE = 'Boleh buat online';
 const BADGE_COUNTER = 'Kena pergi kaunter';
+
+/* ------------------------------------------------------ freshness and trust -- */
+
+const lang: Lang = 'ms';
+const text = FRESHNESS_TEXT[lang];
+
+const lastVerified = procedure.last_verified;
+const verifiedIso = toIsoDate(lastVerified);
+const verifiedHuman = formatVerifiedDate(lastVerified, lang);
+
+/**
+ * Build time is the only clock a static build has, so this is the page's
+ * starting state and the only state a reader with JavaScript off will ever see.
+ * It is correct the day it is built and can only become too quiet afterwards,
+ * never too loud, so the script below recomputes it against the reader's own
+ * clock and is allowed to raise the warning but never to lower it.
+ */
+const buildFreshness = freshnessOf(lastVerified, new Date());
+
+const reportHref = reportIssueUrl({
+  procedureId: procedure.id,
+  // `entry.id` is the path under src/content/procedures with the extension
+  // stripped, which is exactly what a reporter needs to find the file.
+  filePath: procedureFilePath(entry.id),
+  lastVerified,
+  lang,
+});
 
 /**
  * Everything the enhancement script needs, as data rather than as markup or as
@@ -98,6 +149,60 @@ const clientJson = JSON.stringify(clientData).replace(/</g, '\\u003c');
       <p class="procedure__agency">{procedure.agency_short} · {procedure.agency}</p>
       <h1>{procedure.title_ms}</h1>
     </header>
+
+    {
+      /*
+       * Sits above the answer on purpose. A warning that the fee below may be
+       * six months out of date is worth nothing at the bottom of a long page,
+       * after the reader has already written the number down. Labelled rather
+       * than headed, so it stays out of the document's heading outline.
+       */
+    }
+    <section
+      class="verification"
+      data-testid="verification"
+      data-verification
+      aria-label={text.sectionLabel}
+    >
+      <p class="verification__line" data-testid="verified-line">
+        {text.checkedPrefix}{' '}
+        <time datetime={verifiedIso} data-testid="verified-date">{verifiedHuman}</time>{' '}
+        {text.checkedBy}{' '}
+        {procedure.verified_by}
+      </p>
+
+      {
+        procedure.source_note && (
+          <p class="verification__note" data-testid="source-note">
+            <strong class="verification__note-label">{text.sourceNoteLabel}:</strong>{' '}
+            {procedure.source_note}
+          </p>
+        )
+      }
+
+      {
+        buildFreshness === 'future' && (
+          <p class="verification__warning" data-testid="future-warning">
+            {text.futureWarning}
+          </p>
+        )
+      }
+
+      <p
+        class="verification__warning"
+        data-testid="stale-warning"
+        data-stale-warning
+        hidden={buildFreshness !== 'stale'}
+      >
+        {text.staleWarning}
+      </p>
+
+      <p class="verification__report">
+        <a href={reportHref} target="_blank" rel="noopener noreferrer" data-testid="report-link">
+          {text.reportLink}
+        </a>
+      </p>
+    </section>
 
     <section class="summary" data-testid="summary-panel" aria-labelledby="ringkasan-tajuk">
       <h2 id="ringkasan-tajuk" class="visually-hidden">Ringkasan</h2>
@@ -173,7 +278,11 @@ const clientJson = JSON.stringify(clientData).replace(/</g, '\\u003c');
       sectionsBeforeChecklist.map((section) => (
         <section class="procedure__section" id={section.slug || undefined}>
           {section.heading && <h2>{section.heading}</h2>}
-          <Fragment set:html={section.html} />
+          {section.references ? (
+            <ReferenceList references={section.references} />
+          ) : (
+            <Fragment set:html={section.html} />
+          )}
         </section>
       ))
     }
@@ -206,11 +315,55 @@ const clientJson = JSON.stringify(clientData).replace(/</g, '\\u003c');
       sectionsAfterChecklist.map((section) => (
         <section class="procedure__section" id={section.slug || undefined}>
           {section.heading && <h2>{section.heading}</h2>}
-          <Fragment set:html={section.html} />
+          {section.references ? (
+            <ReferenceList references={section.references} />
+          ) : (
+            <Fragment set:html={section.html} />
+          )}
         </section>
       ))
     }
   </article>
+
+  <script>
+    /**
+     * Re-judge the page's freshness against the reader's clock.
+     *
+     * The site is statically built, so the warning baked into the HTML answers
+     * "was this stale when the page was generated", which is not the question a
+     * reader is asking. A page built today and left alone for a year would
+     * otherwise sit there silently claiming a recent check. This reads the
+     * machine-readable date already in the page and asks the question again at
+     * the moment it is being read.
+     *
+     * It shares `freshnessOf` with the build, so the six month boundary can
+     * only ever be defined once.
+     *
+     * Deliberately one-directional: it can raise the warning, never lower it. A
+     * device with a clock set into the past must not be able to talk the page
+     * out of a warning that the build already knew to be true.
+     */
+    import { freshnessOf } from '../../lib/freshness';
+
+    function recheckFreshness(): void {
+      const block = document.querySelector<HTMLElement>('[data-verification]');
+      if (!block) return;
+
+      const time = block.querySelector<HTMLTimeElement>('time[datetime]');
+      const warning = block.querySelector<HTMLElement>('[data-stale-warning]');
+      // Already showing means there is nothing left to escalate to.
+      if (!time || !warning || !warning.hidden) return;
+
+      // The attribute is a plain `YYYY-MM-DD`; anchor it to UTC so the parse
+      // matches the build's, which reads frontmatter dates as UTC midnight.
+      const verified = new Date(time.dateTime + 'T00:00:00Z');
+      if (Number.isNaN(verified.getTime())) return;
+
+      if (freshnessOf(verified, new Date()) === 'stale') warning.hidden = false;
+    }
+
+    recheckFreshness();
+  </script>
 
   <script type="application/json" id="urus-procedure-data" is:inline set:html={clientJson} />
 

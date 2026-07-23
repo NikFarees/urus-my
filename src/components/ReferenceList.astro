@@ -1,0 +1,32 @@
+---
+import type { Reference } from '../lib/procedure-body';
+
+/**
+ * The `Rujukan rasmi` list, rendered from parsed links rather than from
+ * Markdown, so every entry can carry its hostname and its new-tab attributes.
+ *
+ * The hostname is the point of this component: a reader deciding whether to
+ * trust a fee should be able to see that the link goes to a `gov.my` host
+ * before they tap it, not after.
+ */
+export interface Props {
+  references: Reference[];
+}
+
+const { references } = Astro.props;
+---
+
+<ul class="references" data-testid="references">
+  {
+    references.map((reference) => (
+      <li>
+        <a href={reference.url} target="_blank" rel="noopener noreferrer">
+          {reference.text}
+        </a>
+        <span class="references__host" data-testid="reference-host">
+          {reference.hostname}
+        </span>
+      </li>
+    ))
+  }
+</ul>

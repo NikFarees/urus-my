@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { eligibilityIndex, findSection, splitSections } from '../../src/lib/procedure-body';
+import {
+  REFERENCES_HEADING_MS,
+  eligibilityIndex,
+  findSection,
+  parseReferences,
+  splitSections,
+} from '../../src/lib/procedure-body';
 
 const BODY = `
 ## Siapa layak
@@ -85,4 +91,60 @@ test('eligibilityIndex returns -1 when the eligibility heading is absent', () =>
 
 test('findSection returns undefined for a heading that is not present', () => {
   assert.equal(findSection(splitSections(BODY), 'Rujukan rasmi'), undefined);
+});
+
+/* ------------------------------------------------------------ references -- */
+
+const REFERENCES = `
+- [Pasport Malaysia Antarabangsa, Jabatan Imigresen Malaysia](https://www.imi.gov.my/index.php/perkhidmatan-utama/pasport/)
+- [Sistem Temujanji JPN](https://mytemujanji.jpn.gov.my/)
+`;
+
+test('the references heading is exported as a constant, not repeated as a literal', () => {
+  assert.equal(REFERENCES_HEADING_MS, 'Rujukan rasmi');
+});
+
+test('parseReferences returns one entry per link, in file order', () => {
+  assert.deepEqual(parseReferences(REFERENCES), [
+    {
+      text: 'Pasport Malaysia Antarabangsa, Jabatan Imigresen Malaysia',
+      url: 'https://www.imi.gov.my/index.php/perkhidmatan-utama/pasport/',
+      hostname: 'www.imi.gov.my',
+    },
+    {
+      text: 'Sistem Temujanji JPN',
+      url: 'https://mytemujanji.jpn.gov.my/',
+      hostname: 'mytemujanji.jpn.gov.my',
+    },
+  ]);
+});
+
+test('parseReferences keeps a link text containing brackets and commas intact', () => {
+  const parsed = parseReferences('- [Jadual Kadar Kompaun, PDF](https://www.jpj.gov.my/a.pdf)');
+  assert.deepEqual(parsed, [
+    {
+      text: 'Jadual Kadar Kompaun, PDF',
+      url: 'https://www.jpj.gov.my/a.pdf',
+      hostname: 'www.jpj.gov.my',
+    },
+  ]);
+});
+
+test('parseReferences returns null when a line is not a bare link item', () => {
+  assert.equal(parseReferences('- [Satu](https://a.gov.my/)\n- Nota tambahan tanpa pautan'), null);
+});
+
+test('parseReferences returns null when the section carries a paragraph as well', () => {
+  assert.equal(
+    parseReferences('Semua pautan di bawah rasmi.\n\n- [Satu](https://a.gov.my/)'),
+    null,
+  );
+});
+
+test('parseReferences returns null for an empty section', () => {
+  assert.equal(parseReferences('\n  \n'), null);
+});
+
+test('parseReferences returns null when a url cannot be parsed for a hostname', () => {
+  assert.equal(parseReferences('- [Relatif](/tempatan/halaman)'), null);
 });

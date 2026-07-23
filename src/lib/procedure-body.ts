@@ -17,6 +17,14 @@ export const DOCUMENTS_HEADING_MS = 'Dokumen kena bawa';
 /** The H2 the checklist is slotted in after, so eligibility still reads first. */
 export const ELIGIBILITY_HEADING_MS = 'Siapa layak';
 
+/**
+ * Heading of the section the page renders as a hostname-bearing link list
+ * rather than as plain Markdown. Named per language so the English routes can
+ * pick theirs without a second code path.
+ */
+export const REFERENCES_HEADING_MS = 'Rujukan rasmi';
+export const REFERENCES_HEADING_EN = 'Official references';
+
 export interface ProcedureSection {
   /** Heading text without the leading `## `, or `null` for content before the first H2. */
   heading: string | null;
@@ -96,4 +104,55 @@ export function findSection(
  */
 export function eligibilityIndex(sections: ProcedureSection[]): number {
   return sections.findIndex((section) => section.heading === ELIGIBILITY_HEADING_MS);
+}
+
+export interface Reference {
+  /** Link text as authored, without the surrounding brackets. */
+  text: string;
+  url: string;
+  /** Shown next to the text so a reader can see the domain before they tap. */
+  hostname: string;
+}
+
+/** A whole line that is exactly one bullet holding exactly one Markdown link. */
+const REFERENCE_ITEM_RE = /^-\s+\[([^\]]+)\]\((\S+)\)$/;
+
+/**
+ * Parse a references section into structured links, or `null` if the section is
+ * anything other than a flat list of bare links.
+ *
+ * Returning `null` rather than a partial list is the point: the page falls back
+ * to rendering the section as ordinary Markdown, so a contributor who adds a
+ * note or a nested list loses the hostname affordance but never loses their
+ * words. Every one of the three seeded procedures parses cleanly today.
+ */
+export function parseReferences(markdown: string): Reference[] | null {
+  const lines = markdown
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line !== '');
+
+  if (lines.length === 0) return null;
+
+  const references: Reference[] = [];
+  for (const line of lines) {
+    const match = REFERENCE_ITEM_RE.exec(line);
+    if (!match) return null;
+
+    const text = match[1]?.trim() ?? '';
+    const url = match[2] ?? '';
+    let hostname: string;
+    try {
+      hostname = new URL(url).hostname;
+    } catch {
+      // A relative or malformed href has no hostname to show, which is the one
+      // thing this rendering exists to provide.
+      return null;
+    }
+    if (text === '' || hostname === '') return null;
+
+    references.push({ text, url, hostname });
+  }
+
+  return references;
 }
