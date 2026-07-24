@@ -24,6 +24,7 @@ import {
   type Lang,
 } from '../../lib/freshness';
 import { renderMarkdown } from '../../lib/render-markdown';
+import { categoryLabel } from '../../lib/categories';
 
 export async function getStaticPaths() {
   const procedures = await getCollection('procedures');
@@ -161,11 +162,28 @@ const clientJson = JSON.stringify(clientData).replace(/</g, '\\u003c');
   description={`${procedure.title_ms} (${procedure.agency_short}): bayaran, tempoh, dokumen yang kena bawa, dan jebakan biasa.`}
   lang="ms"
 >
-  <article class="procedure">
+  <article class="procedure" data-pagefind-body>
     <header>
       <p class="procedure__agency">{procedure.agency_short} · {procedure.agency}</p>
       <h1>{procedure.title_ms}</h1>
     </header>
+
+    {
+      /*
+       * Terms Pagefind should match that the visible Malay page does not already
+       * carry: the English title (so an English query finds the Malay page while
+       * the English routes are still a later task) and the category name. The
+       * agency full name and short name and the Malay title are already visible
+       * above and indexed from there. Hidden from sight and from screen readers
+       * with `visually-hidden` + `aria-hidden`, but still real text in the HTML,
+       * which is what Pagefind reads. `data-pagefind-meta="id:..."` tags the
+       * result with the procedure id, though the homepage derives it from the
+       * URL anyway.
+       */
+    }
+    <p class="visually-hidden" aria-hidden="true" data-pagefind-meta={`id:${procedure.id}`}>
+      {procedure.title_en} · {categoryLabel(procedure.category, 'ms')}
+    </p>
 
     {
       /*
@@ -179,6 +197,7 @@ const clientJson = JSON.stringify(clientData).replace(/</g, '\\u003c');
       class="verification"
       data-testid="verification"
       data-verification
+      data-pagefind-ignore
       aria-label={text.sectionLabel}
     >
       <p class="verification__line" data-testid="verified-line">

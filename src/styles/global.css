@@ -34,6 +34,10 @@
   --badge-counter-text: #6d3805;
   --badge-counter-border: #c58b3d;
 
+  --badge-mixed-bg: #dce7f7;
+  --badge-mixed-text: #123a6b;
+  --badge-mixed-border: #7ba0d0;
+
   --warn-bg: #fdeceb;
   --warn-text: #7a1d13;
   --warn-border: #cf8279;
@@ -62,6 +66,10 @@
     --badge-counter-bg: #3b2a12;
     --badge-counter-text: #f4c88a;
     --badge-counter-border: #8a6531;
+
+    --badge-mixed-bg: #17263d;
+    --badge-mixed-text: #a9caf3;
+    --badge-mixed-border: #3f5f8c;
 
     --warn-bg: #3d1a16;
     --warn-text: #f8b8ae;
@@ -358,6 +366,21 @@ main {
   border-color: var(--badge-counter-border);
 }
 
+.badge--mixed {
+  background: var(--badge-mixed-bg);
+  color: var(--badge-mixed-text);
+  border-color: var(--badge-mixed-border);
+}
+
+/* The compact badge used on directory and result cards, where it sits beside
+   the agency short name rather than heading a summary panel. */
+.badge--sm {
+  margin: 0;
+  padding: 0.15rem 0.55rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
 .summary__facts {
   display: grid;
   gap: 0.75rem;
@@ -525,12 +548,131 @@ main {
   text-decoration-thickness: 1px;
 }
 
+/* -------------------------------------------------------------- homepage -- */
+
+.home {
+  margin-top: 1.5rem;
+}
+
+.search {
+  margin-bottom: 2rem;
+}
+
+.search > h1 {
+  margin-bottom: 1rem;
+}
+
+.search__label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-weight: 600;
+}
+
+.search__input {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.75rem 1rem;
+  font: inherit;
+  font-size: 1.125rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius);
+}
+
+.search__input:focus {
+  border-color: var(--focus);
+}
+
+.search__status {
+  margin: 1rem 0 0.75rem;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
+.search__results {
+  margin-top: 0.5rem;
+}
+
+.directory__intro {
+  margin: 0 0 1rem;
+  color: var(--text-muted);
+}
+
+.directory__group {
+  margin-bottom: 1.75rem;
+}
+
+.directory__group > h2 {
+  margin-bottom: 0.75rem;
+}
+
+/* The card list, shared by the directory groups and the live results. */
+.cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.cards li + li {
+  margin-top: 0;
+}
+
+.card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 0.9rem;
+  padding: 0.85rem 1rem;
+  min-height: 2.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: var(--text);
+}
+
+.card:hover {
+  border-color: var(--border-strong);
+  border-left-color: var(--accent);
+  background: var(--surface-sunken);
+}
+
+.card__title {
+  font-weight: 600;
+  color: var(--link);
+}
+
+.card:hover .card__title {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.card__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex: none;
+}
+
+.card__agency {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.01em;
+}
+
 /* ------------------------------------------------------------------ misc -- */
 
 @media (prefers-reduced-motion: no-preference) {
   .variant,
   .checklist-clear,
-  .checklist__row {
+  .checklist__row,
+  .card {
     transition:
       background-color 120ms ease,
       border-color 120ms ease,
