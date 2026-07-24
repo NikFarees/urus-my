@@ -14,6 +14,8 @@ import { expect, test } from '@playwright/test';
 const PASSPORT = '/prosedur/renew-pasport';
 const PASSPORT_VERIFIED_ISO = '2026-07-23';
 const PASSPORT_VERIFIED_HUMAN = '23 Julai 2026';
+// last_verified + 6 months, the day this check stops counting as recent.
+const PASSPORT_STALE_FROM_HUMAN = '23 Januari 2027';
 
 const MYKAD = '/prosedur/tukar-alamat-mykad';
 const MYKAD_VERIFIED_ISO = '2026-04-17';
@@ -91,6 +93,11 @@ test.describe('verification block', () => {
 
 test.describe('staleness', () => {
   test('a recently checked page shows no stale warning', async ({ page }) => {
+    // Pin the reader's clock inside the freshness window so the browser cannot
+    // escalate. The build clock is pinned so this page is fresh at build (see
+    // playwright.config), so with a fresh reader clock too the warning must stay
+    // quiet, whatever the real calendar date is.
+    await page.clock.install({ time: new Date(`${PASSPORT_VERIFIED_ISO}T00:00:00Z`) });
     await page.goto(PASSPORT);
     // The warning is in the markup, ready for the browser to unhide, but quiet.
     await expect(page.getByTestId('stale-warning')).toHaveCount(1);
@@ -127,12 +134,20 @@ test.describe('staleness', () => {
   });
 
   test('a reader whose clock is set in the past is not shown a quieter page', async ({ page }) => {
-    // A wrong clock must never be able to hide a warning the build already
-    // knew about, so the browser may only escalate, never de-escalate.
+    // A wrong clock must never be able to hide a warning the build already knew
+    // about, so the browser may only escalate, never de-escalate. This needs a
+    // page that is genuinely stale at build time. `tukar-alamat-mykad` is, under
+    // the pinned build clock, so its warning is visible in the HTML on load.
+    await page.goto(MYKAD);
+    await expect(page.getByTestId('stale-warning')).toBeVisible();
+
+    // Now a reader whose clock is set years in the past reloads. By that clock
+    // the page looks fresh, but the build already decided it is stale, and the
+    // escalate-only guard must leave the visible warning alone.
     await page.clock.install({ time: new Date('2019-01-01T09:00:00Z') });
-    await page.goto(PASSPORT);
-    await expect(page.getByTestId('stale-warning')).toBeHidden();
-    await expect(page.getByTestId('verified-line')).toContainText(PASSPORT_VERIFIED_HUMAN);
+    await page.reload();
+    await expect(page.getByTestId('stale-warning')).toBeVisible();
+    await expect(page.getByTestId('verified-line')).toContainText(MYKAD_VERIFIED_HUMAN);
   });
 });
 
@@ -185,11 +200,34 @@ test.describe('verification block without JavaScript', () => {
     const href = (await page.getByTestId('report-link').getAttribute('href')) ?? '';
     expect(new URL(href).searchParams.get('body') ?? '').toContain(MYKAD_VERIFIED_ISO);
 
-    // Built while fresh, so the warning is correctly quiet in its server
-    // rendered state; only the browser can know it has aged since.
-    await expect(page.getByTestId('stale-warning')).toBeHidden();
+    // Stale at build under the pinned build clock, so the warning is already
+    // visible in the server-rendered HTML. That is the no-JS cue itself: a
+    // reader with scripting off sees it with no browser recompute.
+    await expect(page.getByTestId('stale-warning')).toBeVisible();
 
     // References do not depend on script either.
     await expect(page.getByTestId('references').locator('li').first()).toContainText('jpn.gov.my');
+  });
+
+  test('a page still fresh at build shows the no-JS expiry cue instead', async ({ page }) => {
+    // `renew-pasport` is fresh at build, so its warning is quiet and a no-JS
+    // reader would otherwise get no staleness signal at all. The <noscript>
+    // fallback gives them the build-time-derivable expiry date to check against.
+    await page.goto(PASSPORT);
+
+    await expect(page.getByTestId('stale-warning')).toBeHidden();
+
+    const fallback = page.getByTestId('stale-fallback');
+    await expect(fallback).toBeVisible();
+    await expect(fallback).toContainText(PASSPORT_STALE_FROM_HUMAN);
+  });
+});
+
+test.describe('no-JS expiry cue is only for no-JS readers', () => {
+  test('a reader with JavaScript never sees the static expiry line', async ({ page }) => {
+    // The cue lives in <noscript>, so it must not exist in the DOM a scripting
+    // reader sees: the visible-when-fresh behaviour is unchanged for them.
+    await page.goto(PASSPORT);
+    await expect(page.getByTestId('stale-fallback')).toHaveCount(0);
   });
 });

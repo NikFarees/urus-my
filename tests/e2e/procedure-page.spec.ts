@@ -256,6 +256,41 @@ test.describe('procedure page', () => {
     await expect(checkboxes(page).nth(3)).toBeChecked();
   });
 
+  test('a changed document list of the same length does not restore stale ticks', async ({
+    page,
+  }) => {
+    // Ticks are stored against an identity hash of the document strings, not
+    // just their count. Editing a variant's wording without changing the length
+    // must therefore drop the old ticks rather than reapply them to new rows.
+    await page.goto(PATH);
+
+    await selectVariant(page, ONLINE_VARIANT);
+    await checkboxes(page).nth(1).check();
+    await expect(checkboxes(page).nth(1)).toBeChecked();
+
+    // Simulate the content being edited: keep the stored count and ticks, but
+    // corrupt the identity hash so it no longer matches the list on screen.
+    const tampered = await page.evaluate(() => {
+      const key = 'urus:ticks:renew-pasport:online-malaysia';
+      const raw = window.localStorage.getItem(key);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw) as { h?: unknown };
+      if (typeof parsed.h !== 'string') return false;
+      parsed.h = 'stale00';
+      window.localStorage.setItem(key, JSON.stringify(parsed));
+      return true;
+    });
+    expect(tampered).toBe(true);
+
+    await page.reload();
+    await selectVariant(page, ONLINE_VARIANT);
+
+    await expect(checkboxes(page)).toHaveCount(ONLINE_ITEMS);
+    for (const box of await checkboxes(page).all()) {
+      await expect(box).not.toBeChecked();
+    }
+  });
+
   test('the clear control empties only the current variant', async ({ page }) => {
     await page.goto(PATH);
 

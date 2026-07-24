@@ -21,6 +21,7 @@ variants:
       - 'Kad debit, kad kredit atau kad prabayar Mastercard atau Visa, atau akaun perbankan internet FPX yang aktif'
       - 'Saman asal JPJ P22, kalau membayar di kaunter JPJ'
       - 'Laporan PG2, kalau saman anda ada Notis PG1'
+      - 'Kad pengenalan dan surat saman, kalau saman tidak boleh dikompaun dan kena diselesaikan di mahkamah'
   - id: pdrm
     label_ms: 'Saman polis'
     label_en: 'Police summons'

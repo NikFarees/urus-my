@@ -14,6 +14,8 @@ import {
 } from '../../lib/procedure-body';
 import {
   FRESHNESS_TEXT,
+  STALE_AFTER_MONTHS,
+  addMonthsUtc,
   formatVerifiedDate,
   freshnessOf,
   procedureFilePath,
@@ -103,8 +105,23 @@ const verifiedHuman = formatVerifiedDate(lastVerified, lang);
  * It is correct the day it is built and can only become too quiet afterwards,
  * never too loud, so the script below recomputes it against the reader's own
  * clock and is allowed to raise the warning but never to lower it.
+ *
+ * `URUS_BUILD_NOW` lets a build pin that clock to a fixed date. In production it
+ * is unset, so this is a plain `new Date()` and the output is identical. It
+ * exists only so the e2e suite can build a page whose staleness is known ahead
+ * of time instead of depending on the calendar date CI happens to run on.
  */
-const buildFreshness = freshnessOf(lastVerified, new Date());
+const buildNowRaw = process.env.URUS_BUILD_NOW;
+const buildNow = buildNowRaw ? new Date(buildNowRaw) : new Date();
+const buildFreshness = freshnessOf(lastVerified, buildNow);
+
+/**
+ * The day this check stops counting as recent, derivable at build time. Rendered
+ * in the no-JS fallback so a reader with scripting off, on a build that has since
+ * aged, still has a date to check today against.
+ */
+const staleFrom = addMonthsUtc(new Date(verifiedIso + 'T00:00:00Z'), STALE_AFTER_MONTHS);
+const staleFromHuman = formatVerifiedDate(staleFrom, lang);
 
 const reportHref = reportIssueUrl({
   procedureId: procedure.id,
@@ -196,6 +213,28 @@ const clientJson = JSON.stringify(clientData).replace(/</g, '\\u003c');
       >
         {text.staleWarning}
       </p>
+
+      {
+        /*
+         * No-JS fallback cue. The warning above is only unhidden by the script,
+         * so a reader with scripting off, on a page built while fresh but read
+         * long after, would otherwise get no signal. This static line gives them
+         * the build-time-derivable expiry date to check today against. It sits
+         * in <noscript>, so a reader with JavaScript sees nothing new and the
+         * visible-when-fresh behaviour is unchanged for them. Only shown when the
+         * build itself was fresh, since a stale build already shows the loud
+         * warning above without any script.
+         */
+        buildFreshness === 'fresh' && (
+          <noscript>
+            <p class="verification__warning" data-testid="stale-fallback">
+              {lang === 'ms'
+                ? `Sahkan sendiri jika hari ini selepas ${staleFromHuman}.`
+                : `Check for yourself if today is after ${staleFromHuman}.`}
+            </p>
+          </noscript>
+        )
+      }
 
       <p class="verification__report">
         <a href={reportHref} target="_blank" rel="noopener noreferrer" data-testid="report-link">
@@ -351,7 +390,11 @@ const clientJson = JSON.stringify(clientData).replace(/</g, '\\u003c');
 
       const time = block.querySelector<HTMLTimeElement>('time[datetime]');
       const warning = block.querySelector<HTMLElement>('[data-stale-warning]');
-      // Already showing means there is nothing left to escalate to.
+      // Escalate only. A warning the build already made visible must stay
+      // visible, even for a reader whose clock is set early enough to look
+      // fresh, so an already-visible warning is left completely untouched and
+      // only a hidden one is ever reconsidered below. Without this guard the
+      // recompute could pull a visible warning back down to hidden.
       if (!time || !warning || !warning.hidden) return;
 
       // The attribute is a plain `YYYY-MM-DD`; anchor it to UTC so the parse
@@ -359,7 +402,7 @@ const clientJson = JSON.stringify(clientData).replace(/</g, '\\u003c');
       const verified = new Date(time.dateTime + 'T00:00:00Z');
       if (Number.isNaN(verified.getTime())) return;
 
-      if (freshnessOf(verified, new Date()) === 'stale') warning.hidden = false;
+      warning.hidden = freshnessOf(verified, new Date()) !== 'stale';
     }
 
     recheckFreshness();
@@ -470,18 +513,45 @@ const clientJson = JSON.stringify(clientData).replace(/</g, '\\u003c');
       let currentId = first.id;
       /** Checkboxes of the checklist currently on screen. Rebuilt on every variant change. */
       let boxes: HTMLInputElement[] = [];
+      /** The document strings behind those checkboxes, kept for the identity hash. */
+      let currentDocs: string[] = [];
 
       /**
-       * Ticks are stored with the item count they were saved against. If that
-       * variant's document list has since changed, the stored ticks describe a
-       * different list and are dropped rather than applied to the wrong rows.
+       * A short, stable fingerprint of a variant's document strings. Not for
+       * security, just identity: two lists of the same length but different
+       * wording must produce different hashes, so a stored tick set cannot be
+       * reapplied to an edited list that merely happens to be the same length.
+       * FNV-1a over the joined strings, base36 for compactness.
+       */
+      function hashDocuments(items: string[]): string {
+        let h = 0x811c9dc5;
+        const joined = items.join('�');
+        for (let i = 0; i < joined.length; i += 1) {
+          h ^= joined.charCodeAt(i);
+          h = Math.imul(h, 0x01000193);
+        }
+        return (h >>> 0).toString(36);
+      }
+
+      /**
+       * Ticks are stored with both the item count and an identity hash of the
+       * list they were saved against. If that variant's documents have since
+       * changed, even without changing the count, the hash no longer matches and
+       * the stored ticks are dropped rather than applied to the wrong rows.
        */
       function readTicks(variantId: string): number[] {
         const raw = safeRead(ticksKey(variantId));
         if (!raw) return [];
         try {
-          const parsed = JSON.parse(raw) as { n?: unknown; ticked?: unknown };
-          if (!parsed || parsed.n !== boxes.length || !Array.isArray(parsed.ticked)) return [];
+          const parsed = JSON.parse(raw) as { n?: unknown; h?: unknown; ticked?: unknown };
+          if (
+            !parsed ||
+            parsed.n !== boxes.length ||
+            parsed.h !== hashDocuments(currentDocs) ||
+            !Array.isArray(parsed.ticked)
+          ) {
+            return [];
+          }
           return parsed.ticked.filter(
             (index): index is number =>
               typeof index === 'number' && index >= 0 && index < boxes.length,
@@ -500,7 +570,10 @@ const clientJson = JSON.stringify(clientData).replace(/</g, '\\u003c');
           safeRemove(ticksKey(variantId));
           return;
         }
-        safeWrite(ticksKey(variantId), JSON.stringify({ n: boxes.length, ticked }));
+        safeWrite(
+          ticksKey(variantId),
+          JSON.stringify({ n: boxes.length, h: hashDocuments(currentDocs), ticked }),
+        );
       }
 
       /**
@@ -513,6 +586,7 @@ const clientJson = JSON.stringify(clientData).replace(/</g, '\\u003c');
       function renderChecklist(variant: VariantData): void {
         const items = Array.isArray(variant.documents) ? variant.documents : [];
         boxes = [];
+        currentDocs = items;
         list.replaceChildren();
 
         items.forEach((text, index) => {
@@ -563,8 +637,8 @@ const clientJson = JSON.stringify(clientData).replace(/</g, '\\u003c');
           button.setAttribute('aria-pressed', String(button.dataset.variantId === variant.id));
         }
 
-        // Ticks are read after the rebuild, because the stored count is checked
-        // against the list now on screen.
+        // Ticks are read after the rebuild, because the stored count and hash
+        // are checked against the list now on screen.
         renderChecklist(variant);
         const ticked = readTicks(variant.id);
         boxes.forEach((box, index) => {

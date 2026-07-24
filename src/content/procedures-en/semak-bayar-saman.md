@@ -25,6 +25,7 @@ variants:
 - A Mastercard or Visa debit, credit or prepaid card, or an active FPX internet banking account
 - The original JPJ P22 summons, if you are paying at a JPJ counter
 - The PG2 report, if your summons carries a PG1 notice
+- Your identity card and the summons letter, if the summons cannot be compounded and has to be settled in court
 
 ### Police summons
 
