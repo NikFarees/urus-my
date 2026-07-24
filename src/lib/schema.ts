@@ -61,6 +61,16 @@ export type Procedure = z.infer<typeof procedureSchema>;
 export const procedureEnVariantSchema = z.object({
   id: z.string().min(1),
   label_en: z.string().min(1),
+  /**
+   * The English translation of this variant's "what do I bring" checklist, one
+   * string per tickable item, mirroring the Malay `documents` on the source of
+   * truth. The checklist is the core artifact of the page, so an English reader
+   * must be able to read it in English; leaving it on the Malay source and
+   * rendering it untranslated was rejected for exactly that reason. The build
+   * validator additionally requires that this list has the same number of items
+   * as its Malay counterpart, so a translation cannot silently drop a line.
+   */
+  documents: z.array(z.string().trim().min(1)).min(1),
 });
 
 export type ProcedureEnVariant = z.infer<typeof procedureEnVariantSchema>;

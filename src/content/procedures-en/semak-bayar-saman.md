@@ -3,10 +3,29 @@ id: semak-bayar-saman
 variants:
   - id: jpj
     label_en: 'JPJ summons'
+    documents:
+      - 'Your identity card number or vehicle registration number, for the check'
+      - 'The summons number'
+      - 'A Mastercard or Visa debit, credit or prepaid card, or an active FPX internet banking account'
+      - 'The original JPJ P22 summons, if you are paying at a JPJ counter'
+      - 'The PG2 report, if your summons carries a PG1 notice'
+      - 'Your identity card and the summons letter, if the summons cannot be compounded and has to be settled in court'
   - id: pdrm
     label_en: 'Police summons'
+    documents:
+      - 'Your identity card number or vehicle registration number, for the check'
+      - 'The summons number'
+      - 'A Mastercard or Visa debit, credit or prepaid card, or an active FPX internet banking account'
   - id: pbt
     label_en: 'Local council compound, DBKL example'
+    documents:
+      - 'Your identity card number or vehicle registration number, for the check'
+      - 'The compound notice number'
+      - 'A Mastercard or Visa debit, credit or prepaid card, or an active FPX internet banking account'
+      - 'Your identity card and the summons letter, if the case has already reached the court'
+      - 'An authorisation letter from the director or owner, if a company or firm received the summons and a representative attends court'
+      - 'A copy of the payment receipt, if you have already paid but keep receiving reminder letters'
+      - 'Vehicle sale documents or JPJ confirmation of the owner on the offence date, if the vehicle was sold before that date'
 ---
 
 ## Who is eligible
@@ -15,33 +34,6 @@ variants:
 - For MyBayar PDRM, registration is open to Malaysian citizens and Permanent Residents aged 18 and above, and the user must already have a record or transaction in the MyBayar system.
 - MyBayar users cannot check or pay on behalf of another person.
 - DBKL compounds can be checked using either the vehicle registration number or the identity card number.
-
-## Documents to bring
-
-### JPJ summons
-
-- Your identity card number or vehicle registration number, for the check
-- The summons number
-- A Mastercard or Visa debit, credit or prepaid card, or an active FPX internet banking account
-- The original JPJ P22 summons, if you are paying at a JPJ counter
-- The PG2 report, if your summons carries a PG1 notice
-- Your identity card and the summons letter, if the summons cannot be compounded and has to be settled in court
-
-### Police summons
-
-- Your identity card number or vehicle registration number, for the check
-- The summons number
-- A Mastercard or Visa debit, credit or prepaid card, or an active FPX internet banking account
-
-### Local council compound, DBKL example
-
-- Your identity card number or vehicle registration number, for the check
-- The compound notice number
-- A Mastercard or Visa debit, credit or prepaid card, or an active FPX internet banking account
-- Your identity card and the summons letter, if the case has already reached the court
-- An authorisation letter from the director or owner, if a company or firm received the summons and a representative attends court
-- A copy of the payment receipt, if you have already paid but keep receiving reminder letters
-- Vehicle sale documents or JPJ confirmation of the owner on the offence date, if the vehicle was sold before that date
 
 ## Steps
 

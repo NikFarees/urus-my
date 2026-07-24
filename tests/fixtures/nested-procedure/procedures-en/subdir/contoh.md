@@ -3,15 +3,13 @@ id: contoh
 variants:
   - id: kaunter
     label_en: 'At the counter'
+    documents:
+      - 'Original birth certificate'
 ---
 
 ## Who is eligible
 
 Malaysian citizens.
-
-## Documents to bring
-
-- Original birth certificate
 
 ## Steps
 

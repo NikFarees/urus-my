@@ -60,6 +60,17 @@ test('a body that still carries the "Dokumen kena bawa" heading fails cross-vali
   );
 });
 
+test('an English variant whose document count differs from its Malay source fails cross-validation', () => {
+  assert.throws(
+    () =>
+      validateProceduresCollections(
+        path.join(FIXTURES, 'mismatched-documents', 'procedures'),
+        path.join(FIXTURES, 'mismatched-documents', 'procedures-en'),
+      ),
+    /variant "kaunter" has 1 English document\(s\) but its Malay source has 2/,
+  );
+});
+
 test('a procedures entry with no matching proceduresEn entry fails', () => {
   assert.throws(
     () =>

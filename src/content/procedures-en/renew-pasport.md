@@ -3,16 +3,50 @@ id: renew-pasport
 variants:
   - id: kaunter-malaysia
     label_en: 'Immigration counter in Malaysia, aged 18 to 59'
+    documents:
+      - 'MyKad, or the JPN.KPPK 09 temporary identification document if you have no MyKad'
+      - 'The last Malaysian passport you used'
   - id: warga-emas
     label_en: 'Immigration counter in Malaysia, aged 60 and above'
+    documents:
+      - 'MyKad, or the JPN.KPPK 09 temporary identification document if you have no MyKad'
+      - 'The last Malaysian passport you used'
   - id: online-malaysia
     label_en: 'MyOnline Passport, collect in Malaysia'
+    documents:
+      - 'The applicant original MyKad, or the original birth certificate if the applicant has no MyKad yet'
+      - 'The current Malaysian passport, the original'
+      - 'A printout of the MyOnline Passport payment receipt'
+      - 'The applicant birth certificate, for applicants under 18'
+      - 'MyKad of the mother, father or legal guardian, for applicants under 18. They have to be there at collection'
   - id: kanak-kanak
     label_en: 'Child under 18 at a counter in Malaysia'
+    documents:
+      - 'The child MyKad, or the JPN.KPPK 09 temporary identification document if the child has none'
+      - 'The applicant birth certificate'
+      - 'The last Malaysian passport used'
+      - 'MyKad of the mother, father or legal guardian. The mother or father has to be present'
+      - 'Home country passport of a mother, father or legal guardian who is not a Malaysian citizen, where relevant'
   - id: singapura-kaunter
     label_en: 'High Commission counter in Singapore'
+    documents:
+      - 'A printout of the STO appointment slip or the appointment email'
+      - 'The current Malaysian passport, the original'
+      - 'Your original MyKad and one photocopy'
+      - 'Your Singapore IC, Pass, Work Pass or In-Principle Approval letter from ICA or MOM, original and one photocopy'
+      - 'The child original birth certificate and one photocopy, for applicants under 18'
+      - 'The MyKad or passport of the parents, original and one photocopy, for applicants under 18. One parent has to attend, and both parents have to attend for a child under 13'
+      - 'The court letter of child custody, original and one photocopy, if a guardian attends instead of a parent'
+      - 'Your original Malaysian marriage certificate and one photocopy, if you want a married name added to the passport'
+      - 'Your OKU card, if you are claiming the fee waiver'
   - id: singapura-online
     label_en: 'MyOnline Passport from Singapore'
+    documents:
+      - 'A printout of the MyOnline Passport Resit Rasmi'
+      - 'A printout of the collection appointment email from singapore.imi@mhc.org.sg, or the STO appointment slip'
+      - 'The current Malaysian passport, the original'
+      - 'Your original MyKad and one photocopy'
+      - 'Your Singapore IC, Pass, Work Pass or In-Principle Approval letter from ICA or MOM, original and one photocopy'
 ---
 
 ## Who is eligible
@@ -24,49 +58,6 @@ variants:
 - In Singapore, MyOnline Passport is only for applicants aged 13 and above whose passport has less than 12 months left or has already expired.
 - The Singapore counter is for passports with more than 12 months validity, children under 13, holders of a registered OKU card, people who hit trouble applying online, people who received a PERMOHONAN DALAM PROSES or TANGGUH / SIASATAN or REKOD CAP JARI BERMASALAH notice, people with no collection appointment after 8 weeks, and passports that have run out of pages.
 - The two Singapore options on this page come from the procedure published by the High Commission of Malaysia in Singapore, and nothing else. Other missions publish their own document lists, rates and timings.
-
-## Documents to bring
-
-### Immigration counter in Malaysia, aged 18 to 59, and aged 60 and above
-
-- MyKad, or the JPN.KPPK 09 temporary identification document if you have no MyKad
-- The last Malaysian passport you used
-
-### MyOnline Passport, collect in Malaysia
-
-- The applicant original MyKad, or the original birth certificate if the applicant has no MyKad yet
-- The current Malaysian passport, the original
-- A printout of the MyOnline Passport payment receipt
-- The applicant birth certificate, for applicants under 18
-- MyKad of the mother, father or legal guardian, for applicants under 18. They have to be there at collection
-
-### Child under 18 at a counter in Malaysia
-
-- The child MyKad, or the JPN.KPPK 09 temporary identification document if the child has none
-- The applicant birth certificate
-- The last Malaysian passport used
-- MyKad of the mother, father or legal guardian. The mother or father has to be present
-- Home country passport of a mother, father or legal guardian who is not a Malaysian citizen, where relevant
-
-### High Commission counter in Singapore
-
-- A printout of the STO appointment slip or the appointment email
-- The current Malaysian passport, the original
-- Your original MyKad and one photocopy
-- Your Singapore IC, Pass, Work Pass or In-Principle Approval letter from ICA or MOM, original and one photocopy
-- The child original birth certificate and one photocopy, for applicants under 18
-- The MyKad or passport of the parents, original and one photocopy, for applicants under 18. One parent has to attend, and both parents have to attend for a child under 13
-- The court letter of child custody, original and one photocopy, if a guardian attends instead of a parent
-- Your original Malaysian marriage certificate and one photocopy, if you want a married name added to the passport
-- Your OKU card, if you are claiming the fee waiver
-
-### MyOnline Passport from Singapore
-
-- A printout of the MyOnline Passport Resit Rasmi
-- A printout of the collection appointment email from singapore.imi@mhc.org.sg, or the STO appointment slip
-- The current Malaysian passport, the original
-- Your original MyKad and one photocopy
-- Your Singapore IC, Pass, Work Pass or In-Principle Approval letter from ICA or MOM, original and one photocopy
 
 ## Steps
 

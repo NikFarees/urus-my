@@ -1,0 +1,447 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import type { Lang } from '../lib/freshness';
+
+/**
+ * The one homepage template, shared by the Malay route at `/` and the English
+ * route at `/en/`. Both render the same two layers: a server-rendered directory
+ * that is the page with no JavaScript, and a Pagefind-backed search that
+ * replaces it once scripting runs. Only the copy and the card data differ, and
+ * both arrive as props, so the search behaviour cannot drift between languages.
+ *
+ * There is one Pagefind index, built from the Malay procedure pages, and both
+ * homepages search it. A result's URL is always `/prosedur/<id>/`; the id is
+ * parsed out of it and looked up in this page's own card data, so the English
+ * homepage shows English cards linking to `/en/procedure/<id>/` even though the
+ * indexed page was Malay.
+ */
+
+/** One card's worth of data, in the page language. */
+export interface CardData {
+  id: string;
+  title: string;
+  agencyShort: string;
+  category: string;
+  href: string;
+  badge: string;
+  badgeClass: string;
+}
+
+export interface DirectoryGroup {
+  category: string;
+  label: string;
+  items: CardData[];
+}
+
+export interface Props {
+  lang: Lang;
+  /** Every procedure as a card, sorted, in the page language. */
+  procedures: CardData[];
+  /** The same cards grouped by category, in the fixed category order. */
+  groups: DirectoryGroup[];
+}
+
+const { lang, procedures, groups } = Astro.props;
+
+const HOME_TEXT = {
+  ms: {
+    pageTitle: 'urus.my — cari urusan kerajaan Malaysia',
+    description:
+      'Cari urusan kerajaan Malaysia ikut apa yang anda nak buat, bukan ikut agensi mana yang uruskannya.',
+    heading: 'Nak urus apa hari ni?',
+    searchLabel: 'Cari urusan',
+    placeholder: 'cth: perbaharui pasport, saman, tukar alamat mykad',
+    noJsNotice:
+      'JavaScript dimatikan, jadi kotak carian tak jalan. Tak apa, semua urusan ada di bawah, disusun ikut kategori.',
+    directoryAria: 'Semua urusan',
+    directoryIntro: 'Atau tengok semua urusan, disusun ikut kategori.',
+    resultUnit: 'hasil',
+    resultUnitPlural: 'hasil',
+    noResultsPrefix: 'Tiada hasil untuk',
+  },
+  en: {
+    pageTitle: 'urus.my — find a Malaysian government procedure',
+    description:
+      'Find Malaysian government procedures by what you want to do, not by which agency happens to run them.',
+    heading: 'What do you need to sort out today?',
+    searchLabel: 'Search procedures',
+    placeholder: 'e.g. renew passport, summons, change mykad address',
+    noJsNotice:
+      'JavaScript is off, so the search box does not work. That is fine, every procedure is listed below, grouped by category.',
+    directoryAria: 'All procedures',
+    directoryIntro: 'Or browse every procedure, grouped by category.',
+    resultUnit: 'result',
+    resultUnitPlural: 'results',
+    noResultsPrefix: 'No results for',
+  },
+} as const satisfies Record<Lang, Record<string, string>>;
+
+const ui = HOME_TEXT[lang];
+
+const altHref = lang === 'en' ? '/' : '/en/';
+
+/**
+ * Everything the search script needs to render a result card, plus the UI
+ * strings it announces, so the script carries no language of its own.
+ *
+ * `<` is escaped so a title containing `</script>` cannot close the block early.
+ */
+const clientJson = JSON.stringify({
+  procedures,
+  resultUnit: ui.resultUnit,
+  resultUnitPlural: ui.resultUnitPlural,
+  noResultsPrefix: ui.noResultsPrefix,
+}).replace(/</g, '\\u003c');
+---
+
+<BaseLayout title={ui.pageTitle} description={ui.description} lang={lang} altHref={altHref}>
+  <div class="home">
+    <section class="search" aria-labelledby="cari-tajuk" data-testid="search-region">
+      <h1 id="cari-tajuk">{ui.heading}</h1>
+
+      <form class="search__form" role="search" data-search-form hidden>
+        <label class="search__label" for="search-input">{ui.searchLabel}</label>
+        <input
+          class="search__input"
+          id="search-input"
+          type="search"
+          name="q"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          enterkeyhint="search"
+          placeholder={ui.placeholder}
+          aria-controls="search-results"
+          aria-describedby="search-status"
+          data-testid="search-input"
+        />
+      </form>
+
+      <noscript>
+        <p class="notice" data-testid="no-js-notice">{ui.noJsNotice}</p>
+      </noscript>
+
+      <p
+        class="search__status"
+        id="search-status"
+        data-testid="search-status"
+        role="status"
+        hidden
+      >
+      </p>
+
+      <div class="search__results" id="search-results" data-testid="search-results" hidden>
+        <ul class="cards" data-results-list></ul>
+      </div>
+    </section>
+
+    <section class="directory" aria-label={ui.directoryAria} data-testid="directory">
+      <p class="directory__intro">{ui.directoryIntro}</p>
+
+      {
+        groups.map((group) => (
+          <section class="directory__group" data-testid="category-group">
+            <h2>{group.label}</h2>
+            <ul class="cards">
+              {group.items.map((item) => (
+                <li>
+                  <a
+                    class="card"
+                    href={item.href}
+                    data-testid="procedure-card"
+                    data-procedure-id={item.id}
+                  >
+                    <span class="card__title">{item.title}</span>
+                    <span class="card__meta">
+                      <span class="card__agency" data-testid="card-agency">
+                        {item.agencyShort}
+                      </span>
+                      <span
+                        class:list={['badge', 'badge--sm', item.badgeClass]}
+                        data-testid="card-badge"
+                      >
+                        {item.badge}
+                      </span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </section>
+  </div>
+
+  <script type="application/json" id="urus-home-data" is:inline set:html={clientJson} />
+
+  <script>
+    /**
+     * Progressive enhancement for the homepage.
+     *
+     * The directory below is already a complete, working index of the site when
+     * this runs. All this does is reveal the search box (hidden by default so a
+     * no-JS visitor is not shown a box that cannot work) and, as the visitor
+     * types, replace the directory with live Pagefind results.
+     *
+     * Pagefind is loaded from the site's own origin (`/pagefind/pagefind.js`),
+     * produced by the postbuild step from the Malay procedure pages. It does not
+     * exist during `astro dev`, so search is inert there and the directory
+     * carries the page, exactly as it does with no JavaScript at all. Both the
+     * Malay and English homepages load this same one index.
+     */
+    import { expandQuery } from '../lib/search';
+
+    interface CardData {
+      id: string;
+      title: string;
+      agencyShort: string;
+      category: string;
+      href: string;
+      badge: string;
+      badgeClass: string;
+    }
+
+    interface HomeData {
+      procedures: CardData[];
+      resultUnit: string;
+      resultUnitPlural: string;
+      noResultsPrefix: string;
+    }
+
+    interface PagefindResult {
+      id: string;
+      data: () => Promise<{ url: string }>;
+    }
+
+    interface Pagefind {
+      init?: () => Promise<void>;
+      search: (query: string) => Promise<{ results: PagefindResult[] }>;
+    }
+
+    function readData(): HomeData | null {
+      const el = document.getElementById('urus-home-data');
+      if (!el || !el.textContent) return null;
+      try {
+        return JSON.parse(el.textContent) as HomeData;
+      } catch {
+        return null;
+      }
+    }
+
+    /**
+     * Load Pagefind from the built site. The path is held in a variable and the
+     * import is `@vite-ignore`d so the bundler leaves it as a runtime import
+     * against `dist`, rather than trying to resolve it at build time when the
+     * index does not exist yet.
+     */
+    let pagefindPromise: Promise<Pagefind | null> | null = null;
+    function loadPagefind(): Promise<Pagefind | null> {
+      if (!pagefindPromise) {
+        const path = '/pagefind/pagefind.js';
+        pagefindPromise = import(/* @vite-ignore */ path)
+          .then(async (mod) => {
+            const pagefind = mod as unknown as Pagefind;
+            if (pagefind.init) await pagefind.init();
+            return pagefind;
+          })
+          .catch(() => null);
+      }
+      return pagefindPromise;
+    }
+
+    /** The id sits in the URL Pagefind returns: /prosedur/<id>/... (always the Malay page). */
+    function idFromUrl(url: string): string | null {
+      const match = url.match(/\/prosedur\/([a-z0-9-]+)/);
+      return match ? match[1] : null;
+    }
+
+    function start(): void {
+      const data = readData();
+      const form = document.querySelector<HTMLFormElement>('[data-search-form]');
+      const input = document.querySelector<HTMLInputElement>('[data-testid="search-input"]');
+      const status = document.querySelector<HTMLElement>('[data-testid="search-status"]');
+      const resultsBox = document.querySelector<HTMLElement>('[data-testid="search-results"]');
+      const list = resultsBox?.querySelector<HTMLElement>('[data-results-list]');
+      const directory = document.querySelector<HTMLElement>('[data-testid="directory"]');
+      if (!data || !form || !input || !status || !resultsBox || !list || !directory) return;
+
+      // Local const rebindings so the closures below narrow past the null guard.
+      const homeData = data;
+      const statusEl = status;
+      const resultsEl = resultsBox;
+      const listEl = list;
+      const directoryEl = directory;
+      const inputEl = input;
+
+      const byId = new Map(data.procedures.map((procedure) => [procedure.id, procedure]));
+
+      // Reveal the box only now that it can actually work. A submit must not
+      // reload the page: search is live, there is nothing to submit.
+      form.hidden = false;
+      form.addEventListener('submit', (event) => event.preventDefault());
+
+      function showDirectory(): void {
+        directoryEl.hidden = false;
+        resultsEl.hidden = true;
+        statusEl.hidden = true;
+        statusEl.textContent = '';
+        listEl.replaceChildren();
+      }
+
+      function buildCard(procedure: CardData): HTMLLIElement {
+        const li = document.createElement('li');
+
+        const link = document.createElement('a');
+        link.className = 'card';
+        link.href = procedure.href;
+        link.dataset.testid = 'procedure-card';
+        link.dataset.procedureId = procedure.id;
+
+        const title = document.createElement('span');
+        title.className = 'card__title';
+        title.textContent = procedure.title;
+
+        const meta = document.createElement('span');
+        meta.className = 'card__meta';
+
+        const agency = document.createElement('span');
+        agency.className = 'card__agency';
+        agency.dataset.testid = 'card-agency';
+        agency.textContent = procedure.agencyShort;
+
+        const badge = document.createElement('span');
+        badge.className = 'badge badge--sm ' + procedure.badgeClass;
+        badge.dataset.testid = 'card-badge';
+        badge.textContent = procedure.badge;
+
+        meta.append(agency, badge);
+        link.append(title, meta);
+        li.append(link);
+        return li;
+      }
+
+      function render(procedures: CardData[], query: string): void {
+        listEl.replaceChildren();
+        for (const procedure of procedures) listEl.append(buildCard(procedure));
+
+        directoryEl.hidden = true;
+        resultsEl.hidden = false;
+        statusEl.hidden = false;
+        if (procedures.length === 0) {
+          statusEl.textContent = `${homeData.noResultsPrefix} "${query}"`;
+        } else {
+          const unit =
+            procedures.length === 1 ? homeData.resultUnit : homeData.resultUnitPlural;
+          statusEl.textContent = `${procedures.length} ${unit}`;
+        }
+      }
+
+      /**
+       * Run the expanded queries against Pagefind and merge the result ids, the
+       * reader's own wording first (its query is always first in the expansion),
+       * then any synonym variants, de-duplicated and mapped back to known
+       * procedures.
+       */
+      async function runSearch(rawQuery: string, token: number): Promise<void> {
+        const queries = expandQuery(rawQuery);
+        if (queries.length === 0) {
+          if (token === latest) showDirectory();
+          return;
+        }
+
+        const pagefind = await loadPagefind();
+        if (token !== latest) return;
+        if (!pagefind) {
+          // Search cannot load (e.g. dev server): leave the directory in place
+          // rather than blanking the page.
+          showDirectory();
+          return;
+        }
+
+        const seen = new Set<string>();
+        const ordered: CardData[] = [];
+        for (const query of queries) {
+          const found = await pagefind.search(query);
+          if (token !== latest) return;
+          for (const result of found.results) {
+            const { url } = await result.data();
+            if (token !== latest) return;
+            const id = idFromUrl(url);
+            if (!id || seen.has(id)) continue;
+            const procedure = byId.get(id);
+            if (!procedure) continue;
+            seen.add(id);
+            ordered.push(procedure);
+          }
+        }
+
+        if (token !== latest) return;
+        render(ordered, rawQuery.trim());
+      }
+
+      let latest = 0;
+      let debounce: ReturnType<typeof setTimeout> | undefined;
+
+      inputEl.addEventListener('input', () => {
+        const value = inputEl.value;
+        latest += 1;
+        const token = latest;
+        if (debounce) clearTimeout(debounce);
+
+        if (value.trim() === '') {
+          showDirectory();
+          return;
+        }
+
+        debounce = setTimeout(() => {
+          void runSearch(value, token);
+        }, 120);
+      });
+
+      /* ----------------------------------------------------- keyboard -- */
+
+      function cards(): HTMLAnchorElement[] {
+        return Array.from(listEl.querySelectorAll<HTMLAnchorElement>('a.card'));
+      }
+
+      // Down from the box drops into the first result; the box is otherwise a
+      // normal text field, so every other key behaves as expected.
+      inputEl.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowDown') {
+          const first = cards()[0];
+          if (first) {
+            event.preventDefault();
+            first.focus();
+          }
+        } else if (event.key === 'Escape') {
+          // Leave the query alone; just make sure focus is on the box.
+          inputEl.focus();
+        }
+      });
+
+      // Arrow through the results, wrap back up into the box past the first row,
+      // and Enter follows the link natively because each result is a real <a>.
+      listEl.addEventListener('keydown', (event) => {
+        const items = cards();
+        const index = items.indexOf(document.activeElement as HTMLAnchorElement);
+        if (index === -1) return;
+
+        if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          const next = items[Math.min(index + 1, items.length - 1)];
+          next?.focus();
+        } else if (event.key === 'ArrowUp') {
+          event.preventDefault();
+          if (index === 0) inputEl.focus();
+          else items[index - 1]?.focus();
+        } else if (event.key === 'Escape') {
+          event.preventDefault();
+          inputEl.focus();
+        }
+      });
+    }
+
+    start();
+  </script>
+</BaseLayout>

@@ -1,0 +1,45 @@
+---
+import { getCollection } from 'astro:content';
+import HomePage, { type CardData } from '../../components/HomePage.astro';
+import { BADGE_TEXT, badgeClass, channelOf } from '../../lib/badge';
+import { CATEGORY_ORDER, categoryLabel } from '../../lib/categories';
+
+/**
+ * The English homepage, at /en/. Same two layers as the Malay homepage, sharing
+ * the same `HomePage` component and the same single Pagefind index. The cards
+ * are built in English (title, category label, badge text) and link to the
+ * English procedure routes; the underlying procedure list is still the Malay
+ * source of truth, since English titles live on it as `title_en`.
+ */
+const lang = 'en' as const;
+
+const entries = await getCollection('procedures');
+
+const procedures: CardData[] = entries
+  .map((entry) => entry.data)
+  .map((procedure) => {
+    const channel = channelOf(procedure.variants);
+    return {
+      id: procedure.id,
+      title: procedure.title_en,
+      agencyShort: procedure.agency_short,
+      category: procedure.category,
+      href: `/en/procedure/${procedure.id}/`,
+      badge: BADGE_TEXT[lang][channel],
+      badgeClass: badgeClass(channel),
+    };
+  })
+  .sort((a, b) => a.title.localeCompare(b.title, 'en'));
+
+/**
+ * The directory groups, in the fixed category order and skipping categories
+ * that have no procedures yet.
+ */
+const groups = CATEGORY_ORDER.map((category) => ({
+  category,
+  label: categoryLabel(category, lang),
+  items: procedures.filter((procedure) => procedure.category === category),
+})).filter((group) => group.items.length > 0);
+---
+
+<HomePage lang={lang} procedures={procedures} groups={groups} />

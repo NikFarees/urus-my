@@ -3,8 +3,16 @@ id: tukar-alamat-mykad
 variants:
   - id: warganegara
     label_en: 'Citizen'
+    documents:
+      - 'Your original identity card, that is your MyKad or MyPR'
+      - 'One supporting document for the new address, original or certified copy. Accepted documents are an electricity bill, water bill, sewerage bill, utility bill, quit rent, assessment tax, income tax assessment form, house sale and purchase agreement, house tenancy agreement, rent receipt, or a supporting letter from a Penghulu, Ketua Kampung, Tuai Rumah, state assemblyman, member of parliament, employer or the Malaysian Armed Forces'
+      - 'A mother, father or guardian attending with you, if the applicant is under 18'
   - id: bukan-warganegara
     label_en: 'Non-citizen'
+    documents:
+      - 'Your original identity card, that is your MyKad or MyPR'
+      - 'One supporting document for the new address, original or certified copy. Accepted documents are an electricity bill, water bill, sewerage bill, utility bill, quit rent, assessment tax, income tax assessment form, house sale and purchase agreement, house tenancy agreement, rent receipt, or a supporting letter from a Penghulu, Ketua Kampung, Tuai Rumah, state assemblyman, member of parliament, employer or the Malaysian Armed Forces'
+      - 'A mother, father or guardian attending with you, if the applicant is under 18'
 ---
 
 ## Who is eligible
@@ -13,14 +21,6 @@ variants:
 - You have to appear in person at any JPN counter. There is no online channel for this.
 - The new address must be a permanent residential address inside Malaysia. A workplace, office, organisation or P.O. Box address is not allowed.
 - Applicants under 18 must attend with a mother, father or guardian.
-
-## Documents to bring
-
-JPN publishes one list for this service, so citizens and non-citizens bring the same papers. Only the fee differs.
-
-- Your original identity card, that is your MyKad or MyPR
-- One supporting document for the new address, original or certified copy. Accepted documents are an electricity bill, water bill, sewerage bill, utility bill, quit rent, assessment tax, income tax assessment form, house sale and purchase agreement, house tenancy agreement, rent receipt, or a supporting letter from a Penghulu, Ketua Kampung, Tuai Rumah, state assemblyman, member of parliament, employer or the Malaysian Armed Forces
-- A mother, father or guardian attending with you, if the applicant is under 18
 
 ## Steps
 

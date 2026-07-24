@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
-import { DOCUMENTS_HEADING_MS } from './procedure-body';
+import { DOCUMENTS_HEADING_EN, DOCUMENTS_HEADING_MS } from './procedure-body';
 import { procedureEnSchema, procedureSchema } from './schema';
 
 /**
@@ -31,14 +31,26 @@ export const FORBIDDEN_HEADINGS_MS = [`## ${DOCUMENTS_HEADING_MS}`] as const;
 
 /**
  * English equivalents used in the `proceduresEn` body.
+ *
+ * `## Documents to bring` is deliberately not one of them, mirroring the Malay
+ * side: the English checklist now lives in each variant's `documents` frontmatter
+ * field and the page renders the section itself, so a body must not also carry
+ * it. See `FORBIDDEN_HEADINGS_EN`.
  */
 export const REQUIRED_HEADINGS_EN = [
   '## Who is eligible',
-  '## Documents to bring',
   '## Steps',
   '## Common pitfalls',
   '## Official references',
 ] as const;
+
+/**
+ * Headings a `proceduresEn` body may no longer carry, the English counterpart of
+ * `FORBIDDEN_HEADINGS_MS`. Without it a contributor could paste an English
+ * document list back into the body, where nothing renders it, nothing validates
+ * its item-count parity against the Malay source, and the two would drift.
+ */
+export const FORBIDDEN_HEADINGS_EN = [`## ${DOCUMENTS_HEADING_EN}`] as const;
 
 export interface ParsedMarkdownEntry {
   /** id derived from the filename (without extension), matching Astro's content layer glob loader. */
@@ -150,6 +162,37 @@ export function assertVariantDocuments(data: unknown, filePath: string): void {
   });
 }
 
+/**
+ * Throw when an English variant's checklist has a different number of items than
+ * its Malay source variant of the same id.
+ *
+ * This is the guard that makes option A safe: the English `documents` are a
+ * hand translation of the Malay list, and the one thing a translation must not
+ * do to a checklist is quietly lose or gain a line. Counts, not contents, are
+ * compared: the wording is meant to differ, the number of things you carry to
+ * the counter is not. Runs only once the variant id sets are known to agree, so
+ * a missing counterpart is reported as an id disagreement, not a parity error.
+ */
+export function assertDocumentsParity(
+  msVariants: { id: string; documents: string[] }[],
+  enVariants: { id: string; documents: string[] }[],
+  msFilePath: string,
+  enFilePath: string,
+): void {
+  const enById = new Map(enVariants.map((v) => [v.id, v]));
+  for (const ms of msVariants) {
+    const en = enById.get(ms.id);
+    if (!en) continue;
+    if (en.documents.length !== ms.documents.length) {
+      throw new Error(
+        `${enFilePath} / ${msFilePath}: variant "${ms.id}" has ${en.documents.length} ` +
+          `English document(s) but its Malay source has ${ms.documents.length}. ` +
+          `The English checklist must translate every Malay item, one for one.`,
+      );
+    }
+  }
+}
+
 function variantIdSet(variants: { id: string }[]): Set<string> {
   return new Set(variants.map((v) => v.id));
 }
@@ -193,6 +236,7 @@ export function validateProcedurePair(
     throw new Error(`${enEntry.filePath}: schema validation failed: ${enResult.error.message}`);
   }
   assertHeadingsPresent(enEntry.content, REQUIRED_HEADINGS_EN, enEntry.filePath);
+  assertHeadingsAbsent(enEntry.content, FORBIDDEN_HEADINGS_EN, enEntry.filePath);
 
   const msVariantIds = variantIdSet(msResult.data.variants);
   const enVariantIds = variantIdSet(enResult.data.variants);
@@ -203,6 +247,13 @@ export function validateProcedurePair(
         `proceduresEn: [${[...enVariantIds].join(', ')}])`,
     );
   }
+
+  assertDocumentsParity(
+    msResult.data.variants,
+    enResult.data.variants,
+    msEntry.filePath,
+    enEntry.filePath,
+  );
 }
 
 /**

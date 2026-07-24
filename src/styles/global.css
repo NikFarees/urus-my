@@ -213,6 +213,25 @@ a:hover {
   color: var(--text-muted);
 }
 
+/* Pushed to the end of the header row so it sits apart from the name and
+   tagline, and stays reachable and legible on a narrow screen. */
+.site-header__lang {
+  margin-left: auto;
+  align-self: center;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--link, var(--text));
+  text-decoration: none;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  white-space: nowrap;
+}
+
+.site-header__lang:hover {
+  text-decoration: underline;
+}
+
 .site-footer {
   margin-top: 3rem;
   padding-block: 1.5rem 2.5rem;

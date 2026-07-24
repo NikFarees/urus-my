@@ -3,18 +3,17 @@ id: contoh
 variants:
   - id: kaunter
     label_en: 'At the counter'
+    documents:
+      - 'Original birth certificate'
   - id: online
     label_en: 'Online'
+    documents:
+      - 'Application reference number'
 ---
 
 ## Who is eligible
 
 Malaysian citizens aged 12 and above.
-
-## Documents to bring
-
-- Original birth certificate
-- Passport-sized photo
 
 ## Steps
 
