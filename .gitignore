@@ -4,3 +4,6 @@ dist/
 .DS_Store
 .env
 .env.*
+.superpowers/
+test-results/
+playwright-report/

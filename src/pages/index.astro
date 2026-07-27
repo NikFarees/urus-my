@@ -1,0 +1,45 @@
+---
+import { getCollection } from 'astro:content';
+import HomePage, { type CardData } from '../components/HomePage.astro';
+import { BADGE_TEXT, badgeClass, channelOf } from '../lib/badge';
+import { CATEGORY_ORDER, categoryLabel } from '../lib/categories';
+
+/**
+ * The Malay homepage, at the site root. It builds the card data in Malay and
+ * hands it to the shared `HomePage`, which the English homepage at /en/ shares.
+ * Card contents (title, agency short name, channel badge) come from the content
+ * data, not from Pagefind, so the badge is always the procedure-level
+ * `channelOf` verdict and never a per-variant fact.
+ */
+const lang = 'ms' as const;
+
+const entries = await getCollection('procedures');
+
+const procedures: CardData[] = entries
+  .map((entry) => entry.data)
+  .map((procedure) => {
+    const channel = channelOf(procedure.variants);
+    return {
+      id: procedure.id,
+      title: procedure.title_ms,
+      agencyShort: procedure.agency_short,
+      category: procedure.category,
+      href: `/prosedur/${procedure.id}/`,
+      badge: BADGE_TEXT[lang][channel],
+      badgeClass: badgeClass(channel),
+    };
+  })
+  .sort((a, b) => a.title.localeCompare(b.title, 'ms'));
+
+/**
+ * The directory groups, in the fixed category order and skipping categories
+ * that have no procedures yet.
+ */
+const groups = CATEGORY_ORDER.map((category) => ({
+  category,
+  label: categoryLabel(category, lang),
+  items: procedures.filter((procedure) => procedure.category === category),
+})).filter((group) => group.items.length > 0);
+---
+
+<HomePage lang={lang} procedures={procedures} groups={groups} />

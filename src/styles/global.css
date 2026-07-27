@@ -1,0 +1,782 @@
+/*
+ * urus.my global styles.
+ *
+ * Hand written, no framework. The audience reads this on a cheap phone in bad
+ * signal, often standing in a queue, so the priorities are: legible at small
+ * sizes, strong contrast, tap targets that survive a shaky hand, and nothing
+ * that has to load from another host.
+ */
+
+/* ---------------------------------------------------------------- tokens -- */
+
+:root {
+  color-scheme: light dark;
+
+  --font-body:
+    system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+
+  --bg: #fbfaf7;
+  --surface: #ffffff;
+  --surface-sunken: #f2f1ec;
+  --text: #16181c;
+  --text-muted: #54585f;
+  --border: #d5d6d0;
+  --border-strong: #b3b5ae;
+  --accent: #0d5c46;
+  --accent-text: #ffffff;
+  --link: #0b4f8f;
+  --focus: #0b57d0;
+
+  --badge-online-bg: #cfeddc;
+  --badge-online-text: #08402c;
+  --badge-online-border: #57a37f;
+  --badge-counter-bg: #fbe3c6;
+  --badge-counter-text: #6d3805;
+  --badge-counter-border: #c58b3d;
+
+  --badge-mixed-bg: #dce7f7;
+  --badge-mixed-text: #123a6b;
+  --badge-mixed-border: #7ba0d0;
+
+  --warn-bg: #fdeceb;
+  --warn-text: #7a1d13;
+  --warn-border: #cf8279;
+
+  --radius: 0.5rem;
+  --shell: 46rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14161a;
+    --surface: #1c1f25;
+    --surface-sunken: #23272e;
+    --text: #edeff2;
+    --text-muted: #a9afb8;
+    --border: #363b44;
+    --border-strong: #4e545e;
+    --accent: #7fd8b4;
+    --accent-text: #08251b;
+    --link: #8fc2ff;
+    --focus: #8fc2ff;
+
+    --badge-online-bg: #10382a;
+    --badge-online-text: #93e9c0;
+    --badge-online-border: #3f7c62;
+    --badge-counter-bg: #3b2a12;
+    --badge-counter-text: #f4c88a;
+    --badge-counter-border: #8a6531;
+
+    --badge-mixed-bg: #17263d;
+    --badge-mixed-text: #a9caf3;
+    --badge-mixed-border: #3f5f8c;
+
+    --warn-bg: #3d1a16;
+    --warn-text: #f8b8ae;
+    --warn-border: #8d443a;
+  }
+}
+
+/* ------------------------------------------------------------------ base -- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  text-wrap: balance;
+  margin: 0 0 0.5rem;
+}
+
+h1 {
+  font-size: clamp(1.55rem, 5vw, 2.05rem);
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: clamp(1.2rem, 3.6vw, 1.4rem);
+}
+
+h3 {
+  font-size: 1.0625rem;
+  color: var(--text-muted);
+  text-transform: none;
+}
+
+p,
+ul,
+ol {
+  margin: 0 0 1rem;
+}
+
+ul,
+ol {
+  padding-inline-start: 1.35rem;
+}
+
+li + li {
+  margin-top: 0.4rem;
+}
+
+a {
+  color: var(--link);
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.shell {
+  width: min(var(--shell), 100% - 2rem);
+  margin-inline: auto;
+}
+
+/* ---------------------------------------------------------------- chrome -- */
+
+.skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: -4rem;
+  z-index: 10;
+  padding: 0.6rem 1rem;
+  background: var(--surface);
+  border: 2px solid var(--focus);
+  border-radius: var(--radius);
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 0.5rem;
+}
+
+.site-header {
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.site-header__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  padding-block: 0.85rem;
+}
+
+.site-header__name {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.site-header__tagline {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+/* Pushed to the end of the header row so it sits apart from the name and
+   tagline, and stays reachable and legible on a narrow screen. */
+.site-header__lang {
+  margin-left: auto;
+  align-self: center;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--link, var(--text));
+  text-decoration: none;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  white-space: nowrap;
+}
+
+.site-header__lang:hover {
+  text-decoration: underline;
+}
+
+.site-footer {
+  margin-top: 3rem;
+  padding-block: 1.5rem 2.5rem;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+}
+
+.site-footer p {
+  margin: 0;
+  max-width: 40rem;
+}
+
+main {
+  padding-block: 1.5rem;
+}
+
+/* ------------------------------------------------------------- procedure -- */
+
+.procedure__agency {
+  margin: 0 0 0.35rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.procedure__section {
+  margin-block: 2rem;
+}
+
+.procedure__section :is(h3) {
+  margin-top: 1.5rem;
+}
+
+/* --------------------------------------------------------- verification -- */
+
+/* Sits between the title and the summary panel, so a reader meets the caveats
+   before they meet the fee rather than after. */
+.verification {
+  margin-top: 1rem;
+  font-size: 0.9375rem;
+}
+
+.verification__line {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.verification__note,
+.verification__warning {
+  margin: 0.6rem 0 0;
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--radius);
+}
+
+/* Reads as a caveat about the verification, not as part of the procedure. */
+.verification__note {
+  color: var(--text-muted);
+  background: var(--surface-sunken);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--border-strong);
+}
+
+.verification__note-label {
+  color: var(--text);
+}
+
+.verification__warning {
+  color: var(--warn-text);
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  border-left: 4px solid var(--warn-border);
+  font-weight: 600;
+}
+
+/* Stated rather than left to the UA stylesheet: the warning is hidden by the
+   `hidden` attribute and unhidden by script, and it must stay gone until then. */
+.verification__warning[hidden] {
+  display: none;
+}
+
+.verification__report {
+  margin: 0.35rem 0 0;
+}
+
+.verification__report a {
+  display: inline-block;
+  min-height: 2.75rem;
+  padding: 0.6rem 0;
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------ references -- */
+
+.references {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.references li + li {
+  margin-top: 0.85rem;
+}
+
+.references a {
+  font-weight: 600;
+}
+
+/* On its own line so a long government URL never squeezes the link text, and
+   so the domain is readable at a glance before a reader taps. */
+.references__host {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  word-break: break-all;
+}
+
+/* ----------------------------------------------------------- summary box -- */
+
+.summary {
+  margin-top: 1.25rem;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--accent);
+  border-radius: var(--radius);
+}
+
+.badge {
+  display: inline-block;
+  margin: 0 0 0.85rem;
+  padding: 0.4rem 0.8rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  border: 2px solid;
+  border-radius: 999px;
+}
+
+.badge--online {
+  background: var(--badge-online-bg);
+  color: var(--badge-online-text);
+  border-color: var(--badge-online-border);
+}
+
+.badge--counter {
+  background: var(--badge-counter-bg);
+  color: var(--badge-counter-text);
+  border-color: var(--badge-counter-border);
+}
+
+.badge--mixed {
+  background: var(--badge-mixed-bg);
+  color: var(--badge-mixed-text);
+  border-color: var(--badge-mixed-border);
+}
+
+/* The compact badge used on directory and result cards, where it sits beside
+   the agency short name rather than heading a summary panel. */
+.badge--sm {
+  margin: 0;
+  padding: 0.15rem 0.55rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.summary__facts {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.summary__fact {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.summary__fact dt {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.summary__fact dd {
+  margin: 0;
+}
+
+.summary__link {
+  display: inline-block;
+  margin-top: 0.9rem;
+  min-height: 2.75rem;
+  padding: 0.6rem 0;
+  font-weight: 600;
+}
+
+.summary__host {
+  color: var(--text-muted);
+  font-weight: 400;
+  word-break: break-all;
+}
+
+/* --------------------------------------------------------------- variants -- */
+
+.variants {
+  margin-top: 1.5rem;
+}
+
+.variants__legend {
+  margin-bottom: 0.5rem;
+}
+
+.variants__group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.variant {
+  flex: 1 1 14rem;
+  min-height: 2.75rem;
+  padding: 0.6rem 0.9rem;
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+  color: var(--text);
+  background: var(--surface);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.variant:hover:not([disabled]) {
+  border-color: var(--accent);
+}
+
+.variant[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
+.variant[disabled] {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.notice {
+  margin-top: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  font-size: 0.9375rem;
+  background: var(--surface-sunken);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+}
+
+/* -------------------------------------------------------------- checklist -- */
+
+.checklist-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.checklist-clear {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.9rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--link);
+  background: transparent;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.checklist-clear:hover {
+  border-color: var(--link);
+}
+
+/* Names the variant the list belongs to, so a printed or scrolled page still
+   says which of the six checklists this is. */
+.checklist__scope {
+  margin: 0.35rem 0 0.75rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.checklist {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.checklist li + li {
+  margin-top: 0;
+  border-top: 1px solid var(--border);
+}
+
+.checklist__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.7rem 0.85rem;
+  cursor: pointer;
+}
+
+.checklist__row:hover {
+  background: var(--surface-sunken);
+}
+
+.checklist input[type='checkbox'] {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0.1rem 0 0;
+  accent-color: var(--accent);
+}
+
+.checklist input[type='checkbox']:checked + .checklist__label {
+  color: var(--text-muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+/* -------------------------------------------------------------- homepage -- */
+
+.home {
+  margin-top: 1.5rem;
+}
+
+.search {
+  margin-bottom: 2rem;
+}
+
+.search > h1 {
+  margin-bottom: 1rem;
+}
+
+.search__label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-weight: 600;
+}
+
+.search__input {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.75rem 1rem;
+  font: inherit;
+  font-size: 1.125rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius);
+}
+
+.search__input:focus {
+  border-color: var(--focus);
+}
+
+.search__status {
+  margin: 1rem 0 0.75rem;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
+.search__results {
+  margin-top: 0.5rem;
+}
+
+.directory__intro {
+  margin: 0 0 1rem;
+  color: var(--text-muted);
+}
+
+.directory__group {
+  margin-bottom: 1.75rem;
+}
+
+.directory__group > h2 {
+  margin-bottom: 0.75rem;
+}
+
+/* The card list, shared by the directory groups and the live results. */
+.cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.cards li + li {
+  margin-top: 0;
+}
+
+.card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 0.9rem;
+  padding: 0.85rem 1rem;
+  min-height: 2.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: var(--text);
+}
+
+.card:hover {
+  border-color: var(--border-strong);
+  border-left-color: var(--accent);
+  background: var(--surface-sunken);
+}
+
+.card__title {
+  font-weight: 600;
+  color: var(--link);
+}
+
+.card:hover .card__title {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.card__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex: none;
+}
+
+.card__agency {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.01em;
+}
+
+/* ------------------------------------------------------------------ misc -- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .variant,
+  .checklist-clear,
+  .checklist__row,
+  .card {
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease,
+      color 120ms ease;
+  }
+}
+
+/* ----------------------------------------------------------------- print -- */
+
+/*
+ * A procedure page printed for the counter queue: one clean sheet with the
+ * summary panel and the currently selected variant's checklist, and none of the
+ * on-screen chrome. The checkboxes print as empty squares to tick with a pen,
+ * drawn by CSS rather than reflecting the real control's checked state, so a
+ * page whose boxes were ticked on screen still prints blank squares to fill in.
+ */
+@media print {
+  /* Ink economy and legibility: plain black on white, no panel fills. */
+  body {
+    background: #fff;
+    color: #000;
+    font-size: 12pt;
+  }
+
+  /* Chrome and interactive-only controls are dropped from the sheet. */
+  .skip-link,
+  .site-header,
+  .site-footer,
+  .variants,
+  .checklist-clear,
+  .verification__report,
+  [data-testid='search-region'] {
+    display: none !important;
+  }
+
+  main {
+    padding-block: 0;
+  }
+
+  .shell {
+    width: 100%;
+  }
+
+  /* Panels stay as content but lose their screen fills and shadows. */
+  .summary,
+  .checklist,
+  .verification__note {
+    background: transparent;
+    border-color: #000;
+  }
+
+  a {
+    color: #000;
+    text-decoration: none;
+  }
+
+  /* Keep sections and list rows from splitting across a page break. */
+  .summary,
+  .procedure__section,
+  .checklist li {
+    break-inside: avoid;
+  }
+
+  /*
+   * The real checkbox is not what prints. It is hidden and an empty square is
+   * drawn before each item, so the printed list is blank for a pen regardless
+   * of any checked state held in the DOM by script.
+   */
+  .checklist input[type='checkbox'] {
+    display: none !important;
+  }
+
+  .checklist__label::before {
+    content: '';
+    display: inline-block;
+    width: 0.9em;
+    height: 0.9em;
+    margin-right: 0.6em;
+    border: 1.5px solid #000;
+    vertical-align: -0.05em;
+  }
+
+  /* A box ticked on screen must not carry its strike-through onto paper. */
+  .checklist input[type='checkbox']:checked + .checklist__label {
+    color: #000;
+    text-decoration: none;
+  }
+}

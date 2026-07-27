@@ -1,0 +1,45 @@
+---
+import { getCollection } from 'astro:content';
+import ProcedurePage, { type ResolvedVariant } from '../../components/ProcedurePage.astro';
+import { hashDocuments } from '../../lib/procedure-body';
+
+/**
+ * The Malay procedure route, at the site root. It resolves each variant to
+ * Malay (label and checklist) and hands everything to the shared
+ * `ProcedurePage`, which the English route under /en/ shares, so the two
+ * languages cannot drift. Every language-neutral value (fee, duration,
+ * can_do_online, official_url) is the Malay source of truth here by definition.
+ */
+export async function getStaticPaths() {
+  const procedures = await getCollection('procedures');
+  return procedures.map((entry) => ({
+    params: { id: entry.data.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const procedure = entry.data;
+
+const variants: ResolvedVariant[] = procedure.variants.map((variant) => ({
+  id: variant.id,
+  label: variant.label_ms,
+  fee: variant.fee,
+  duration: variant.duration,
+  online: variant.can_do_online,
+  url: variant.official_url,
+  documents: variant.documents,
+  // Fingerprint from the Malay source, so it matches the English page's value.
+  docsHash: hashDocuments(variant.documents),
+}));
+---
+
+<ProcedurePage
+  lang="ms"
+  entryId={entry.id}
+  procedure={procedure}
+  title={procedure.title_ms}
+  body={entry.body ?? ''}
+  variants={variants}
+  switchHref={`/en/procedure/${procedure.id}/`}
+/>

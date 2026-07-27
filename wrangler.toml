@@ -1,0 +1,16 @@
+# Cloudflare Pages configuration for urus.my.
+#
+# This file holds only what belongs in the repo. The build command, the Node
+# version, and the account/project binding are set in the Cloudflare dashboard
+# or supplied by the deploy environment; they are documented in
+# docs/deployment.md. No account id or secret is committed here.
+#
+# `pages_build_output_dir` is the one Pages-specific setting Wrangler reads from
+# the repo: it tells Cloudflare that the built site is in `dist`, matching the
+# `output: 'static'` Astro build and the Pagefind postbuild that writes into it.
+name = "urus-my"
+pages_build_output_dir = "dist"
+
+# Only relevant if Pages Functions are ever added; harmless for a purely static
+# site. Kept current so a later addition does not silently run on an old runtime.
+compatibility_date = "2026-07-27"

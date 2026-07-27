@@ -1,0 +1,58 @@
+---
+import { getCollection } from 'astro:content';
+import ProcedurePage, { type ResolvedVariant } from '../../../components/ProcedurePage.astro';
+import { hashDocuments } from '../../../lib/procedure-body';
+
+/**
+ * The English procedure route, under /en/. It reads its body prose and each
+ * variant's label and checklist from the `proceduresEn` collection, but every
+ * language-neutral value (fee, duration, can_do_online, official_url) is
+ * inherited from the Malay source of truth, never duplicated. The build
+ * validator guarantees a matching English entry with the same variant ids and
+ * the same per-variant document counts, so the lookups below are total.
+ */
+export async function getStaticPaths() {
+  const [procedures, proceduresEn] = await Promise.all([
+    getCollection('procedures'),
+    getCollection('proceduresEn'),
+  ]);
+  const enById = new Map(proceduresEn.map((entry) => [entry.data.id, entry]));
+
+  return procedures.map((entry) => ({
+    params: { id: entry.data.id },
+    props: { entry, enEntry: enById.get(entry.data.id)! },
+  }));
+}
+
+const { entry, enEntry } = Astro.props;
+const procedure = entry.data;
+
+// English label and checklist per variant, keyed by the shared variant id.
+const enVariantById = new Map(enEntry.data.variants.map((variant) => [variant.id, variant]));
+
+const variants: ResolvedVariant[] = procedure.variants.map((variant) => {
+  const en = enVariantById.get(variant.id)!;
+  return {
+    id: variant.id,
+    label: en.label_en,
+    fee: variant.fee,
+    duration: variant.duration,
+    online: variant.can_do_online,
+    url: variant.official_url,
+    documents: en.documents,
+    // Fingerprint from the Malay source, so it matches the Malay page's value
+    // and ticks set in one language survive a switch to the other.
+    docsHash: hashDocuments(variant.documents),
+  };
+});
+---
+
+<ProcedurePage
+  lang="en"
+  entryId={entry.id}
+  procedure={procedure}
+  title={procedure.title_en}
+  body={enEntry.body ?? ''}
+  variants={variants}
+  switchHref={`/prosedur/${procedure.id}/`}
+/>
