@@ -232,9 +232,18 @@ const clientJson = JSON.stringify(clientData).replace(/</g, '\\u003c');
 
 const pageTitle = `${title} — urus.my`;
 const description = `${title} (${procedure.agency_short}): ${ui.descriptionSuffix}`;
+
+/** The per-procedure Open Graph image generated at build time by `generate-og`. */
+const ogImage = `/og/${procedure.id}-${lang}.png`;
 ---
 
-<BaseLayout title={pageTitle} description={description} lang={lang} altHref={switchHref}>
+<BaseLayout
+  title={pageTitle}
+  description={description}
+  lang={lang}
+  altHref={switchHref}
+  ogImage={ogImage}
+>
   <article class="procedure" data-pagefind-body={lang === 'ms' ? true : undefined}>
     <header>
       <p class="procedure__agency">{procedure.agency_short} · {procedure.agency}</p>

@@ -698,3 +698,85 @@ main {
       color 120ms ease;
   }
 }
+
+/* ----------------------------------------------------------------- print -- */
+
+/*
+ * A procedure page printed for the counter queue: one clean sheet with the
+ * summary panel and the currently selected variant's checklist, and none of the
+ * on-screen chrome. The checkboxes print as empty squares to tick with a pen,
+ * drawn by CSS rather than reflecting the real control's checked state, so a
+ * page whose boxes were ticked on screen still prints blank squares to fill in.
+ */
+@media print {
+  /* Ink economy and legibility: plain black on white, no panel fills. */
+  body {
+    background: #fff;
+    color: #000;
+    font-size: 12pt;
+  }
+
+  /* Chrome and interactive-only controls are dropped from the sheet. */
+  .skip-link,
+  .site-header,
+  .site-footer,
+  .variants,
+  .checklist-clear,
+  .verification__report,
+  [data-testid='search-region'] {
+    display: none !important;
+  }
+
+  main {
+    padding-block: 0;
+  }
+
+  .shell {
+    width: 100%;
+  }
+
+  /* Panels stay as content but lose their screen fills and shadows. */
+  .summary,
+  .checklist,
+  .verification__note {
+    background: transparent;
+    border-color: #000;
+  }
+
+  a {
+    color: #000;
+    text-decoration: none;
+  }
+
+  /* Keep sections and list rows from splitting across a page break. */
+  .summary,
+  .procedure__section,
+  .checklist li {
+    break-inside: avoid;
+  }
+
+  /*
+   * The real checkbox is not what prints. It is hidden and an empty square is
+   * drawn before each item, so the printed list is blank for a pen regardless
+   * of any checked state held in the DOM by script.
+   */
+  .checklist input[type='checkbox'] {
+    display: none !important;
+  }
+
+  .checklist__label::before {
+    content: '';
+    display: inline-block;
+    width: 0.9em;
+    height: 0.9em;
+    margin-right: 0.6em;
+    border: 1.5px solid #000;
+    vertical-align: -0.05em;
+  }
+
+  /* A box ticked on screen must not carry its strike-through onto paper. */
+  .checklist input[type='checkbox']:checked + .checklist__label {
+    color: #000;
+    text-decoration: none;
+  }
+}
