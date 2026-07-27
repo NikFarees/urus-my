@@ -71,6 +71,52 @@ test('an English variant whose document count differs from its Malay source fail
   );
 });
 
+/**
+ * The count check is the only guarantee this validator can offer without
+ * per-item keys (see the doc comment on `assertDocumentsParity`). Since a
+ * contributor's first encounter with the ordering rule is usually this error
+ * message, it has to teach the rule, not just report the count.
+ */
+test('the document count error names the index-alignment rule, so a contributor learns the ordering requirement', () => {
+  assert.throws(
+    () =>
+      validateProceduresCollections(
+        path.join(FIXTURES, 'mismatched-documents', 'procedures'),
+        path.join(FIXTURES, 'mismatched-documents', 'procedures-en'),
+      ),
+    (error: unknown) => {
+      assert.ok(error instanceof Error);
+      assert.match(
+        error.message,
+        /in the same order: English document index i must be the translation of Malay document index i/,
+      );
+      assert.match(
+        error.message,
+        /this check only compares counts.*cannot detect a reorder that keeps the count the same/i,
+      );
+      return true;
+    },
+  );
+});
+
+/**
+ * Honest characterization of the real guarantee, not an aspirational one: a
+ * translator who keeps the count right but silently swaps the order of two
+ * items is not caught. Catching this would need a stable per-item key carried
+ * by both languages (a bigger schema change, tracked separately); a pure count
+ * check cannot compare wording across languages to notice a reorder. This test
+ * exists so a future change that accidentally starts silently "fixing" this
+ * (without a real per-item key) does not get mistaken for a genuine fix.
+ */
+test('a same-length English document list that has been silently reordered still passes cross-validation (documented limitation)', () => {
+  assert.doesNotThrow(() =>
+    validateProceduresCollections(
+      path.join(FIXTURES, 'reordered-documents', 'procedures'),
+      path.join(FIXTURES, 'reordered-documents', 'procedures-en'),
+    ),
+  );
+});
+
 test('a procedures entry with no matching proceduresEn entry fails', () => {
   assert.throws(
     () =>

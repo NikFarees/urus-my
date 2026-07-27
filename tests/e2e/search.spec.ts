@@ -62,6 +62,23 @@ test.describe('homepage search', () => {
     await expect(card(page, 'semak-bayar-saman')).toBeVisible();
   });
 
+  test('a category term surfaces every procedure in that category', async ({ page }) => {
+    // "identiti" names the category (`category: identiti` in frontmatter,
+    // rendered as the label "Identiti"), and appears nowhere else on either
+    // procedure's page: not in the title, not in the body, not in any document
+    // item. The only way this query can find them is the aria-hidden block
+    // ProcedurePage.astro renders for Pagefind, which carries the English title
+    // and the Malay category label. If that block ever stopped being indexed,
+    // this is the test that would catch it going quiet.
+    await page.goto('/');
+    await search(page, 'identiti');
+
+    await expect(card(page, 'renew-pasport')).toBeVisible();
+    await expect(card(page, 'tukar-alamat-mykad')).toBeVisible();
+    // The traffic summons procedure is category `kenderaan`, not `identiti`.
+    await expect(card(page, 'semak-bayar-saman')).toHaveCount(0);
+  });
+
   test('a result carries the agency short name and the channel badge', async ({ page }) => {
     await page.goto('/');
     await search(page, 'tukar alamat');

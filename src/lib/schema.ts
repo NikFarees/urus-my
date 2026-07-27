@@ -69,6 +69,16 @@ export const procedureEnVariantSchema = z.object({
    * rendering it untranslated was rejected for exactly that reason. The build
    * validator additionally requires that this list has the same number of items
    * as its Malay counterpart, so a translation cannot silently drop a line.
+   *
+   * IMPORTANT — this list is matched to the Malay `documents` by POSITION, not
+   * by content: English item i is rendered as, and must be, the translation of
+   * Malay item i in the corresponding `procedures` variant. There is no per-item
+   * key, so nothing at build time can verify this beyond counting; a translator
+   * who reorders this list while keeping the same number of items produces a
+   * build that still passes and a checklist where every row after the swap is
+   * mislabeled. Keep this list index-aligned to its Malay source by hand. See
+   * `assertDocumentsParity` in `src/lib/validate-content.ts` for the one check
+   * that does run (count only) and why a stronger check needs a bigger change.
    */
   documents: z.array(z.string().trim().min(1)).min(1),
 });

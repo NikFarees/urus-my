@@ -1,5 +1,13 @@
 ---
 id: tukar-alamat-mykad
+# IMPORTANT: every variant's `documents` list below is matched to its Malay
+# counterpart in ../procedures/tukar-alamat-mykad.md BY POSITION, not by any
+# per-item key. English documents[i] must be the translation of Malay
+# documents[i] for that same variant id. The build validator only checks that
+# the two lists have the same length; a reorder that keeps the count the same
+# passes the build and silently mislabels every row after the swap. Keep this
+# list index-aligned to the Malay source by hand. See the `documents` field doc
+# comment on `procedureEnVariantSchema` in src/lib/schema.ts.
 variants:
   - id: warganegara
     label_en: 'Citizen'

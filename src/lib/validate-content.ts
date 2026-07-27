@@ -172,6 +172,21 @@ export function assertVariantDocuments(data: unknown, filePath: string): void {
  * compared: the wording is meant to differ, the number of things you carry to
  * the counter is not. Runs only once the variant id sets are known to agree, so
  * a missing counterpart is reported as an id disagreement, not a parity error.
+ *
+ * This is a count check, not an order check, and that is a real limitation, not
+ * an oversight: the checklist is rendered positionally (English document index
+ * i is assumed to be the translation of Malay document index i, see
+ * `ProcedurePage.astro`'s `documentItems` and the client-side `documents`
+ * arrays), but the two lists are prose in different languages, so nothing here
+ * can compare their *contents* to notice a reorder. A translator who keeps the
+ * count right but silently swaps two lines produces a build that still passes
+ * and a page where every row after the swap is mislabeled. Catching that would
+ * need a stable per-item key carried by both languages, which is a bigger
+ * schema change than this validator makes on its own (see the discussion on the
+ * finding this guards, and the `documents` field doc comments in `schema.ts` and
+ * in the `proceduresEn` content files). Until that lands, the error message
+ * below names the ordering rule explicitly, so a contributor who trips the
+ * count check at least learns the rule the count check cannot itself enforce.
  */
 export function assertDocumentsParity(
   msVariants: { id: string; documents: string[] }[],
@@ -187,7 +202,10 @@ export function assertDocumentsParity(
       throw new Error(
         `${enFilePath} / ${msFilePath}: variant "${ms.id}" has ${en.documents.length} ` +
           `English document(s) but its Malay source has ${ms.documents.length}. ` +
-          `The English checklist must translate every Malay item, one for one.`,
+          `The English checklist must translate every Malay item, one for one, in the same ` +
+          `order: English document index i must be the translation of Malay document index i. ` +
+          `This check only compares counts, so it cannot detect a reorder that keeps the count ` +
+          `the same; keep the order correct by hand.`,
       );
     }
   }
