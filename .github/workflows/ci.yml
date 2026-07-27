@@ -1,0 +1,98 @@
+# Continuous integration for urus.my.
+#
+# Runs on every pull request and on every push to `main`. It exercises the whole
+# static-build pipeline: unit tests, a production build (which runs the content
+# validator, Pagefind, and build-time OG image generation via sharp), a
+# Lighthouse budget against the built `dist`, and the Playwright e2e suite.
+#
+# The link checker is deliberately NOT here. Government hosts are slow and flaky,
+# and gating unrelated pull requests on jpn.gov.my having a good day would train
+# people to ignore a red check. Citation rot is caught by the nightly
+# `link-check.yml` instead, which fails loudly on a genuinely dead source (404 /
+# 410) without blocking day-to-day contributions.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Cancel superseded runs on the same ref so a fast follow-up push doesn't queue.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      # Node version is pinned once, in `.nvmrc`, and read from there here and by
+      # Cloudflare Pages — never hardcoded in two places.
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Playwright's browser binaries live outside node_modules, so `npm ci`'s
+      # cache does not cover them. Cache them separately, keyed on the installed
+      # Playwright version so a version bump invalidates the cache.
+      - name: Resolve Playwright version
+        id: pw
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+        # System deps still need installing even on a browser-binary cache hit;
+        # this is cheap and safe to run unconditionally.
+
+      - name: Unit tests
+        run: npm test
+
+      # Production build: real freshness clock, exercises the content validator,
+      # Pagefind postbuild, and OG generation. Lighthouse runs against this dist.
+      - name: Build
+        run: npm run build
+
+      - name: Lighthouse CI
+        # Budget suited to a slow mobile connection: Lighthouse's default form
+        # factor is mobile with simulated slow-4G throttling, and the config
+        # (lighthouserc.json) fails the run below 0.90 on performance or
+        # accessibility.
+        uses: treosh/lighthouse-ci-action@v12
+        with:
+          configPath: ./lighthouserc.json
+
+      # e2e runs LAST because Playwright's webServer rebuilds dist with the
+      # pinned build clock (URUS_BUILD_NOW=2026-12-01) for deterministic
+      # freshness, which would otherwise clobber the production dist Lighthouse
+      # needs. Do not add URUS_BUILD_NOW anywhere else; the pin lives in
+      # playwright.config.ts.
+      - name: e2e (Playwright)
+        run: npm run test:e2e
+
+      - name: Upload Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+          if-no-files-found: ignore

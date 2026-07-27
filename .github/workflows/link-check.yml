@@ -1,0 +1,45 @@
+# Nightly government-citation link check.
+#
+# Why nightly and not per-push: the URLs being checked are Malaysian government
+# hosts (imi.gov.my, jpn.gov.my, kln.gov.my, ...). They are slow, they rate-limit
+# and 403 automated clients, and they go down for maintenance without warning.
+# Gating every pull request on them would fail unrelated changes whenever a
+# ministry portal has a bad day, and a check that cries wolf gets ignored. A
+# nightly run catches a citation that has genuinely rotted within a day and fails
+# loudly (a red scheduled run and its notification) rather than silently, which
+# is the outcome the spec asks for, without standing between a contributor and a
+# typo fix.
+#
+# The checker itself only fails on HTTP 404/410 (the page is gone). A timeout,
+# refused connection or 403 is reported as a warning, never a failure — see
+# scripts/check-links.ts for the rationale.
+name: Link check
+
+on:
+  schedule:
+    # 21:17 UTC daily = 05:17 MYT. Off the hour to avoid the cron rush.
+    - cron: '17 21 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check government citation links
+        run: npm run check-links
